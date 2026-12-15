@@ -146,5 +146,11 @@ def raw (u : Fin 2 → ℂ) : Vec :=
 def halfSq (x : ℝ) := (max x 0)^2 / 2
 def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
 
+def radius : ℝ := 1/10^5
+def displacement : ℝ := 2/2^400
+def sizeBound : ℝ := 10^14
+
+def compatible (z w : Vec) := -(1/2 : ℝ) ≤ dot z w
+
 end
 end SingleCopyGisin.Svetlichny

@@ -213,6 +213,7 @@ theorem born_encoded (V : Encoder d) (U : (i : Fin (n+1)) → Basis (dims d i))
 
 abbrev Vec := Fin 3 → ℝ
 def dot (t v : Vec) := ∑ i, t i * v i
+def distSq (t v : Vec) := ∑ i, (t i - v i)^2
 def kernel (t v : Vec) := 1 + dot t v
 
 structure Ensemble (A : Type) [Fintype A] where
@@ -228,6 +229,12 @@ def raw (u : Fin 2 → ℂ) : Vec :=
 
 def halfSq (x : ℝ) := (max x 0)^2 / 2
 def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
+
+def radius : ℝ := 1/10^5
+def displacement : ℝ := 2/2^400
+def sizeBound : ℝ := 10^14
+
+def compatible (z w : Vec) := -(1/2 : ℝ) ≤ dot z w
 
 end
 end SingleCopyGisin.Svetlichny
@@ -588,6 +595,97 @@ theorem genuine_local_of_open_layers (hd : ∀ i, 2 ≤ d i)
     (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U) (V : Encoder d) (hV : V.row ∈ U)
     (h : ∀ W : Encoder d, W.row ∈ U → MeasuredLayers W) :
     ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
+  sorry
+
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+noncomputable section
+
+structure Cells (U I : Type) [Fintype U] where
+  cell : U → I
+  e : I → U → ℝ
+  total : ∀ i, ∑ u, e i u = 1
+  support : ∀ i u, cell u ≠ i → e i u = 0
+  nonneg : ∀ i u, 0 ≤ e i u
+
+variable {U : Type} [Fintype U]
+
+structure Partition (w : U → ℝ) (I : Type) (K : ℝ) extends Cells U I where
+  nonnegative : ∀ u, 0 ≤ w u
+  sum : ∑ u, w u = 1
+  norm : ∀ i u, e i u ≤ K * w u
+  large : 1 ≤ K
+
+variable {X Y A B U I : Type} [Fintype A] [Fintype B] [Fintype U] [Fintype I]
+variable [DecidableEq B] [DecidableEq I] {M : X → Ensemble A} {N : Y → Ensemble B}
+variable {T : Transport N U} {y₀ : Y}
+
+structure Matching (T : Transport N U) (y₀ : Y) (I : Type) [Fintype I]
+    extends Partition T.mass I sizeBound where
+  z : I → Vec
+  b : I → Vec
+  h : I → U → ℝ
+  card : (Fintype.card I : ℝ) ≤ sizeBound
+  unit : ∀ i, dot (z i) (z i) = 1
+  unit_b : ∀ i, dot (b i) (b i) = 1
+  orthogonal : ∀ i, dot (z i) (b i) = 0
+  cap_nonneg : ∀ i u, 0 ≤ h i u
+  cap_total : ∀ i, ∑ u, h i u = 1
+  cap_bound : ∀ i u, h i u ≤ 16384*T.mass u
+  cap : ∀ i u, h i u ≠ 0 → distSq (b i) (T.v y₀ u) ≤ (1/32)^2
+  near : ∀ y u, distSq (z (cell u)) (T.v y u) ≤ (radius/10)^2
+  close : ∀ y u i, |T.v y u i - T.v y₀ u i| ≤ displacement
+
+namespace Matching
+variable (C : Matching T y₀ I)
+
+def link (i j : I) := compatible (C.z i) (C.z j)
+
+def Five : Prop := ∀ i j : I, ∃ s : Fin 5 → I,
+  (∀ t, C.link i (s t) ∧ C.link (s t) j) ∧
+  ∀ t v, t ≠ v → 4*radius^2 ≤ distSq (C.z (s t)) (C.z (s v))
+
+end Matching
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+noncomputable section
+
+variable {X Y A B : Type} [Fintype A] [Fintype B] {n : ℕ} {d : Fin n → ℕ}
+
+def Matched (N : Y → Ensemble B) : Prop := by
+  classical
+  exact ∀ y₀ : Y, ∃ (u m : ℕ) (T : Transport N (Fin u)) (C : Matching T y₀ (Fin m)), C.Five
+
+theorem Matched.locality [Fintype X] {N : Y → Ensemble B}
+    (h : Matched N) (M : X → Ensemble A) : Local (law M N) := by
+  sorry
+
+def ProductMatching (V : Encoder d) : Prop :=
+  ∀ (T : Fin n → Type) [∀ i, Fintype (T i)]
+    (C : Fin n → Type) [∀ i, Fintype (C i)] (N : (i : Fin n) → T i → Frame (Fin (d i)) (C i)),
+    Matched (fun y : Config T =>
+      transposeBloch (compress V (productFrame (fun i => N i (y i)))))
+
+theorem ProductMatching.frame {V : Encoder d} (h : ProductMatching V) : FrameLocal V := by
+  sorry
+
+theorem genuine_local_of_open_matching (hd : ∀ i, 2 ≤ d i)
+    (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U) (V : Encoder d) (hV : V.row ∈ U)
+    (h : ∀ W : Encoder d, W.row ∈ U → ProductMatching W) :
+    ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
+  sorry
+
+abbrev triple (d : ℕ) := fun _ : Fin 3 => d
+
+theorem four_of_open_matching {d : ℕ} (hd : 2 ≤ d)
+    (U : Set (Word (triple d) → Fin 2 → ℂ)) (hU : IsOpen U)
+    (V : Encoder (triple d)) (hV : V.row ∈ U)
+    (h : ∀ W : Encoder (triple d), W.row ∈ U → ProductMatching W) :
+    ∃ W : Encoder (triple d), Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
   sorry
 
 end

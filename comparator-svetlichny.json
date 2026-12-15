@@ -12,7 +12,11 @@
     "SingleCopyGisin.Svetlichny.finite_thresholds",
     "SingleCopyGisin.Svetlichny.step_lipschitz",
     "SingleCopyGisin.Svetlichny.local_of_layers",
-    "SingleCopyGisin.Svetlichny.genuine_local_of_open_layers"
+    "SingleCopyGisin.Svetlichny.genuine_local_of_open_layers",
+    "SingleCopyGisin.Svetlichny.Matched.locality",
+    "SingleCopyGisin.Svetlichny.ProductMatching.frame",
+    "SingleCopyGisin.Svetlichny.genuine_local_of_open_matching",
+    "SingleCopyGisin.Svetlichny.four_of_open_matching"
   ],
   "permitted_axioms": [
     "propext",

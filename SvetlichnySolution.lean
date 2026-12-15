@@ -1,3 +1,3 @@
 module
 
-public import SvetlichnyReduction
+public import SvetlichnyEncoding

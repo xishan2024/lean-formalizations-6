@@ -12,10 +12,6 @@ variable {X Y A B U I : Type} [Fintype A] [Fintype B] [Fintype U] [Fintype I]
 variable [DecidableEq B] [DecidableEq I] {M : X → Ensemble A} {N : Y → Ensemble B}
 variable {T : Transport N U} {y₀ : Y}
 
-def radius : ℝ := 1/10^5
-def displacement : ℝ := 2/2^400
-def sizeBound : ℝ := 10^14
-
 def project (e : Fin 3 × Bool) (v : Vec) := if e.2 then v e.1 else -v e.1
 
 theorem project_bound (e : Fin 3 × Bool) (t z : Vec) (h : |t e.1 + z e.1| ≤ radius) :
@@ -70,7 +66,7 @@ structure Matching (T : Transport N U) (y₀ : Y) (I : Type) [Fintype I]
   orthogonal : ∀ i, dot (z i) (b i) = 0
   cap_nonneg : ∀ i u, 0 ≤ h i u
   cap_total : ∀ i, ∑ u, h i u = 1
-  cap_bound : ∀ i u, h i u ≤ 4096*T.mass u
+  cap_bound : ∀ i u, h i u ≤ 16384*T.mass u
   cap : ∀ i u, h i u ≠ 0 → distSq (b i) (T.v y₀ u) ≤ (1/32)^2
   near : ∀ y u, distSq (z (cell u)) (T.v y u) ≤ (radius/10)^2
   close : ∀ y u i, |T.v y u i - T.v y₀ u i| ≤ displacement
