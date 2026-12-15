@@ -1,3 +1,3 @@
 module
 
-public import SvetlichnyCovariance
+public import SvetlichnyCounterexample

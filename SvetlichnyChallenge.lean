@@ -974,5 +974,13 @@ theorem Tests.encodings {R : Type} [Fintype R] {S : R → Vec → Prop}
     ∀ᶠ j : ℕ in atTop, ∃ (V : Encoder (triple (2^(j*2)))) (W : Encoder (qubits (3*(j*2)))),
       (Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V) ∧
         (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by sorry
+
+theorem four_party_counterexample :
+    ∃ (d : ℕ) (_ : 2 ≤ d) (V : Encoder (triple d)),
+      Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V := by sorry
+
+theorem qubit_counterexample :
+    ∀ᶠ j : ℕ in atTop, ∃ V : Encoder (qubits (3*(j*2))),
+      Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V := by sorry
 end
 end SingleCopyGisin.Svetlichny

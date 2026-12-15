@@ -101,8 +101,9 @@ theorem add_minor (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U)
   rw [h,e,mul_zero,zero_add]
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi htp htl).ne') hj
 
-theorem dense_genuine (hd : ∀ i, 2 ≤ d i) (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U)
-    (V : Encoder d) (hV : V.row ∈ U) : ∃ W : Encoder d, W.row ∈ U ∧ Genuine (encoded W) := by
+theorem dense_anchor (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U)
+    (V : Encoder d) (hV : V.row ∈ U) : ∃ W : Encoder d, W.row ∈ U ∧
+      ∃ z, ∀ w, w ≠ z → det W.row z w ≠ 0 := by
   obtain ⟨z,j,hj⟩ := minor_exists V
   have H (s : Finset (Word d)) : ∃ W : Encoder d, W.row ∈ U ∧ det W.row z j ≠ 0 ∧
       ∀ w ∈ s, w ≠ z → det W.row z w ≠ 0 := by
@@ -124,7 +125,12 @@ theorem dense_genuine (hd : ∀ i, 2 ≤ d i) (U : Set (Word d → Fin 2 → ℂ
       · exact hw'
       exact Set.mem_iInter₂.mp hb' v (Finset.mem_erase.mpr ⟨hne,hv⟩)
   obtain ⟨W,hW,_,hw⟩ := H Finset.univ
-  exact ⟨W,hW,genuine_of_anchor W hd z fun w => hw w (Finset.mem_univ w)⟩
+  exact ⟨W,hW,z,fun w => hw w (Finset.mem_univ w)⟩
+
+theorem dense_genuine (hd : ∀ i, 2 ≤ d i) (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U)
+    (V : Encoder d) (hV : V.row ∈ U) : ∃ W : Encoder d, W.row ∈ U ∧ Genuine (encoded W) := by
+  obtain ⟨W,hW,z,hw⟩ := dense_anchor U hU V hV
+  exact ⟨W,hW,genuine_of_anchor W hd z hw⟩
 
 end
 end SingleCopyGisin.Svetlichny
