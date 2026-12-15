@@ -1,0 +1,22 @@
+{
+  "challenge_module": "SvetlichnyChallenge",
+  "solution_module": "SvetlichnySolution",
+  "theorem_names": [
+    "SingleCopyGisin.Svetlichny.schmidt_half",
+    "SingleCopyGisin.Svetlichny.born_encoded",
+    "SingleCopyGisin.Svetlichny.born_bloch",
+    "SingleCopyGisin.Svetlichny.joint_effect",
+    "SingleCopyGisin.Svetlichny.FrameLocal.povm",
+    "SingleCopyGisin.Svetlichny.FrameLocal.basis",
+    "SingleCopyGisin.Svetlichny.dense_genuine",
+    "SingleCopyGisin.Svetlichny.finite_thresholds",
+    "SingleCopyGisin.Svetlichny.step_lipschitz",
+    "SingleCopyGisin.Svetlichny.local_of_layers",
+    "SingleCopyGisin.Svetlichny.genuine_local_of_open_layers"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
