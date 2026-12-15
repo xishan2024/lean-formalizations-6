@@ -28,7 +28,7 @@ automation:
   methods:
     - method: agent
       framework: ChatGPT
-      tool_setup: Lean and Mathlib with AI-assisted proof development and checking.
+      tool_setup: The formalization used Lean and Mathlib. AI’s role was to help translate the source material into Lean. The maintainer personally checked the resulting code.
       prompting_notes: Mathematical scope and source interpretation were guided by the maintainer.
 review:
   status: maintainer-reviewed
