@@ -1,6 +1,7 @@
 module
 
 public import RankBornTotal
+public import Mathlib.Analysis.Matrix.Order
 public import SvetlichnyLocal
 
 @[expose] public section
@@ -32,7 +33,11 @@ def productFrame (M : (i : Fin n) → Frame (Fin (d i)) (C i)) :
   row a z := ∏ i, (M i).row (a i) (z i)
   complete z w := by
     classical
-    simp only [star_prod, ← Finset.prod_mul_distrib]
+    simp only [star_prod]
+    conv_lhs =>
+      arg 2
+      ext
+      rw [← Finset.prod_mul_distrib]
     rw [← Fintype.prod_sum (fun i (b : C i) => star ((M i).row b (z i)) * (M i).row b (w i))]
     simp_rw [fun i => (M i).complete (z i) (w i)]
     by_cases h : z = w
@@ -59,8 +64,8 @@ def encoded (V : Encoder d) : PureState (dims d) where
   norm_one := by
     rw [← (splitWord d).sum_comp, Fintype.sum_prod_type]
     simp only [Equiv.symm_apply_apply, norm_div, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (Real.sqrt_nonneg _), div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),
-      ← Finset.sum_div, V.norm_col]
+      abs_of_nonneg (Real.sqrt_nonneg _), div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    rw [Fin.sum_univ_two,← Finset.sum_div,← Finset.sum_div,V.norm_col,V.norm_col]
     norm_num
 
 def pairProb (M : Frame (Fin 2) A) (N : Frame (Fin 2) B) (a : A) (b : B) : ℝ :=
@@ -121,6 +126,25 @@ theorem born_encoded (V : Encoder d) (U : (i : Fin (n+1)) → Basis (dims d i))
   intro z _
   rw [mul_assoc]
   rfl
+
+abbrev Vec := Fin 3 → ℝ
+def dot (t v : Vec) := ∑ i, t i * v i
+def distSq (t v : Vec) := ∑ i, (t i - v i)^2
+def kernel (t v : Vec) := 1 + dot t v
+
+structure Ensemble (A : Type) [Fintype A] where
+  p : A → ℝ
+  t : A → Vec
+  nonneg : ∀ a, 0 ≤ p a
+  total : ∑ a, p a = 1
+  unit : ∀ a, dot (t a) (t a) = 1
+  mean : ∀ i, ∑ a, p a * t a i = 0
+
+def raw (u : Fin 2 → ℂ) : Vec :=
+  ![(star (u 0) * u 1).re, (star (u 0) * u 1).im, (‖u 0‖^2 - ‖u 1‖^2)/2]
+
+def halfSq (x : ℝ) := (max x 0)^2 / 2
+def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
 
 end
 end SingleCopyGisin.Svetlichny

@@ -1,6 +1,7 @@
 module
 
 public import SvetlichnyGME
+public import Mathlib.Analysis.Matrix.Order
 
 @[expose] public section
 

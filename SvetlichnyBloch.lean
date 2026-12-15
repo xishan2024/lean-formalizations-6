@@ -9,23 +9,7 @@ namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
 
-abbrev Vec := Fin 3 → ℝ
-def dot (t v : Vec) := ∑ i, t i * v i
-def distSq (t v : Vec) := ∑ i, (t i - v i)^2
-def kernel (t v : Vec) := 1 + dot t v
-
-structure Ensemble (A : Type) [Fintype A] where
-  p : A → ℝ
-  t : A → Vec
-  nonneg : ∀ a, 0 ≤ p a
-  total : ∑ a, p a = 1
-  unit : ∀ a, dot (t a) (t a) = 1
-  mean : ∀ i, ∑ a, p a * t a i = 0
-
 variable {A B : Type} [Fintype A] [Fintype B]
-
-def raw (u : Fin 2 → ℂ) : Vec :=
-  ![(star (u 0) * u 1).re, (star (u 0) * u 1).im, (‖u 0‖^2 - ‖u 1‖^2)/2]
 
 theorem raw_sq (M : Frame (Fin 2) A) (a : A) :
     dot (raw (M.row a)) (raw (M.row a)) = mass M a ^ 2 := by
@@ -42,9 +26,9 @@ theorem direction_unit (M : Frame (Fin 2) A) (a : A) :
   split
   · simp [dot, Fin.sum_univ_three]
   · rename_i h
-    simp only [dot, ← pow_two, div_pow, ← Finset.sum_div]
-    rw [div_eq_iff (pow_ne_zero 2 h), one_mul]
-    simpa [dot,sq] using raw_sq M a
+    simp only [dot, div_mul_div_comm]
+    rw [← Finset.sum_div, ← pow_two,div_eq_iff (pow_ne_zero 2 h),one_mul]
+    exact raw_sq M a
 
 theorem mass_direction (M : Frame (Fin 2) A) (a : A) (i : Fin 3) :
     mass M a * direction M a i = raw (M.row a) i := by
@@ -68,7 +52,9 @@ theorem direction_mean (M : Frame (Fin 2) A) (i : Fin 3) :
   fin_cases i
   · simpa [raw,Complex.re_sum] using congrArg Complex.re h
   · simpa [raw,Complex.im_sum] using congrArg Complex.im h
-  · simp [raw, ← Finset.sum_div, Finset.sum_sub_distrib, M.norm_col]
+  · change (∑ a, (‖M.row a 0‖^2 - ‖M.row a 1‖^2)/2) = 0
+    rw [← Finset.sum_div, Finset.sum_sub_distrib,M.norm_col,M.norm_col]
+    norm_num
 
 def bloch (M : Frame (Fin 2) A) : Ensemble A :=
   ⟨mass M,direction M,mass_nonneg M,mass_total M,direction_unit M,direction_mean M⟩

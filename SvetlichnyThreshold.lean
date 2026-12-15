@@ -7,9 +7,6 @@ public import SvetlichnyBloch
 namespace SingleCopyGisin.Svetlichny
 noncomputable section
 
-def halfSq (x : ℝ) := (max x 0)^2 / 2
-def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
-
 theorem halfSq_pair (x : ℝ) : halfSq x + halfSq (-x) = x^2 / 2 := by
   rcases le_total x 0 with h|h
   · simp [halfSq,max_eq_right h,max_eq_left (neg_nonneg.mpr h)]

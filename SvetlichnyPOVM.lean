@@ -34,7 +34,8 @@ def refine (M : POVM Z A) : Frame Z (A × Z) where
   row b := M.root b.1 b.2
   complete i j := by
     rw [Fintype.sum_prod_type]
-    simp only [M.root_gram, ← Matrix.sum_apply, M.complete, Matrix.one_apply]
+    simp only [M.root_gram]
+    rw [← Matrix.sum_apply, M.complete, Matrix.one_apply]
 
 theorem refine_effect (M : POVM Z A) [DecidableEq A] (a : A) (z w : Z) :
     (∑ b : A × Z, if b.1 = a then star (M.refine.row b z) * M.refine.row b w else 0) =

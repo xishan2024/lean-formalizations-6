@@ -35,6 +35,10 @@ noncomputable def born {d : Fin n → ℕ} (ψ : PureState d)
     (U : (i : Fin n) → Basis (d i)) (a : Word d) : ℝ :=
   ‖∑ z : Word d, (∏ i : Fin n, star ((U i).coef (z i) (a i))) * ψ.amp z‖ ^ 2
 
+end SingleCopyGisin
+
+namespace SingleCopyGisin
+
 noncomputable def rankLeafAmplitude {L Z : Type*} [Fintype Z] (M : L → Z → ℂ) (s : Z → ℂ) (l : L) : ℂ :=
   ∑ z, M l z * s z
 section LeafParseval
@@ -146,7 +150,11 @@ def productFrame (M : (i : Fin n) → Frame (Fin (d i)) (C i)) :
   row a z := ∏ i, (M i).row (a i) (z i)
   complete z w := by
     classical
-    simp only [star_prod, ← Finset.prod_mul_distrib]
+    simp only [star_prod]
+    conv_lhs =>
+      arg 2
+      ext
+      rw [← Finset.prod_mul_distrib]
     rw [← Fintype.prod_sum (fun i (b : C i) => star ((M i).row b (z i)) * (M i).row b (w i))]
     simp_rw [fun i => (M i).complete (z i) (w i)]
     by_cases h : z = w
@@ -173,8 +181,8 @@ def encoded (V : Encoder d) : PureState (dims d) where
   norm_one := by
     rw [← (splitWord d).sum_comp, Fintype.sum_prod_type]
     simp only [Equiv.symm_apply_apply, norm_div, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (Real.sqrt_nonneg _), div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),
-      ← Finset.sum_div, V.norm_col]
+      abs_of_nonneg (Real.sqrt_nonneg _), div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    rw [Fin.sum_univ_two,← Finset.sum_div,← Finset.sum_div,V.norm_col,V.norm_col]
     norm_num
 
 def pairProb (M : Frame (Fin 2) A) (N : Frame (Fin 2) B) (a : A) (b : B) : ℝ :=
@@ -203,14 +211,6 @@ theorem born_encoded (V : Encoder d) (U : (i : Fin (n+1)) → Basis (dims d i))
         (compress V (productFrame (d := d) (fun i => projective (U i.succ)))) a b := by
   sorry
 
-end
-end SingleCopyGisin.Svetlichny
-
-namespace SingleCopyGisin.Svetlichny
-
-open scoped BigOperators
-noncomputable section
-
 abbrev Vec := Fin 3 → ℝ
 def dot (t v : Vec) := ∑ i, t i * v i
 def kernel (t v : Vec) := 1 + dot t v
@@ -223,10 +223,21 @@ structure Ensemble (A : Type) [Fintype A] where
   unit : ∀ a, dot (t a) (t a) = 1
   mean : ∀ i, ∑ a, p a * t a i = 0
 
-variable {A B : Type} [Fintype A] [Fintype B]
-
 def raw (u : Fin 2 → ℂ) : Vec :=
   ![(star (u 0) * u 1).re, (star (u 0) * u 1).im, (‖u 0‖^2 - ‖u 1‖^2)/2]
+
+def halfSq (x : ℝ) := (max x 0)^2 / 2
+def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
+
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+
+open scoped BigOperators
+noncomputable section
+
+variable {A B : Type} [Fintype A] [Fintype B]
 
 theorem raw_sq (M : Frame (Fin 2) A) (a : A) :
     dot (raw (M.row a)) (raw (M.row a)) = mass M a ^ 2 := by
@@ -243,9 +254,9 @@ theorem direction_unit (M : Frame (Fin 2) A) (a : A) :
   split
   · simp [dot, Fin.sum_univ_three]
   · rename_i h
-    simp only [dot, ← pow_two, div_pow, ← Finset.sum_div]
-    rw [div_eq_iff (pow_ne_zero 2 h), one_mul]
-    simpa [dot,sq] using raw_sq M a
+    simp only [dot, div_mul_div_comm]
+    rw [← Finset.sum_div, ← pow_two,div_eq_iff (pow_ne_zero 2 h),one_mul]
+    exact raw_sq M a
 
 theorem mass_direction (M : Frame (Fin 2) A) (a : A) (i : Fin 3) :
     mass M a * direction M a i = raw (M.row a) i := by
@@ -269,7 +280,9 @@ theorem direction_mean (M : Frame (Fin 2) A) (i : Fin 3) :
   fin_cases i
   · simpa [raw,Complex.re_sum] using congrArg Complex.re h
   · simpa [raw,Complex.im_sum] using congrArg Complex.im h
-  · simp [raw, ← Finset.sum_div, Finset.sum_sub_distrib, M.norm_col]
+  · change (∑ a, (‖M.row a 0‖^2 - ‖M.row a 1‖^2)/2) = 0
+    rw [← Finset.sum_div, Finset.sum_sub_distrib,M.norm_col,M.norm_col]
+    norm_num
 
 def bloch (M : Frame (Fin 2) A) : Ensemble A :=
   ⟨mass M,direction M,mass_nonneg M,mass_total M,direction_unit M,direction_mean M⟩
@@ -322,7 +335,8 @@ def refine (M : POVM Z A) : Frame Z (A × Z) where
   row b := M.root b.1 b.2
   complete i j := by
     rw [Fintype.sum_prod_type]
-    simp only [M.root_gram, ← Matrix.sum_apply, M.complete, Matrix.one_apply]
+    simp only [M.root_gram]
+    rw [← Matrix.sum_apply, M.complete, Matrix.one_apply]
 
 end POVM
 
@@ -471,9 +485,6 @@ end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
 noncomputable section
-
-def halfSq (x : ℝ) := (max x 0)^2 / 2
-def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
 
 theorem step_lipschitz {a b : ℝ} (hab : a ≤ b) (s t : ℝ) :
     |step a b t - step a b s| ≤ (b-a)*|t-s| := by
