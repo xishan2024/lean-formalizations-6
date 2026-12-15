@@ -797,3 +797,22 @@ theorem four (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
 end Tests
 end
 end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+noncomputable section
+
+abbrev qubits (k : ℕ) := fun _ : Fin k => 2
+
+namespace Tests
+variable {R : Type} [Fintype R] {S : R → Vec → Prop} {w : R → ℝ}
+variable {m k : ℕ} {L ε : ℝ} {F : Tests S}
+
+theorem all_qubits (F : Tests S) (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
+    (h : ∀ ε : ℝ, 0 < ε → ∃ k : ℕ, 1 ≤ k ∧ ∃ V : Encoder (triple (2^k)), F.Accurate w V ε) :
+    ∃ (k : ℕ) (_ : 1 ≤ k) (W : Encoder (qubits (3*k))),
+      Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
+  sorry
+
+end Tests
+end
+end SingleCopyGisin.Svetlichny

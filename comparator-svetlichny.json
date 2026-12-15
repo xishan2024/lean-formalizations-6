@@ -21,7 +21,8 @@
     "SingleCopyGisin.Svetlichny.Tests.sufficient",
     "SingleCopyGisin.Svetlichny.Tests.uniform",
     "SingleCopyGisin.Svetlichny.Tests.genuine",
-    "SingleCopyGisin.Svetlichny.Tests.four"
+    "SingleCopyGisin.Svetlichny.Tests.four",
+    "SingleCopyGisin.Svetlichny.Tests.all_qubits"
   ],
   "permitted_axioms": [
     "propext",

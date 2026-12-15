@@ -1,3 +1,3 @@
 module
 
-public import SvetlichnyUniform
+public import SvetlichnyBlocks
