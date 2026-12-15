@@ -22,7 +22,7 @@ structure Tiling (w : R → ℝ) (S : R → Vec → Prop) (m : ℕ)
   orthogonal : ∀ i, dot (z i) (b i) = 0
   cap_nonneg : ∀ i r, 0 ≤ h i r
   cap_total : ∀ i, ∑ r, h i r = 1
-  cap_bound : ∀ i r, h i r ≤ 16384*w r
+  cap_bound : ∀ i r, h i r ≤ 2000000*w r
   cap : ∀ i r v, S r v → h i r ≠ 0 → distSq (b i) v ≤ (1/32)^2
   near : ∀ r v, S r v → distSq (z (cell r)) v ≤ (radius/10)^2
   close : ∀ r v u, S r v → S r u → ∀ i, |v i - u i| ≤ displacement

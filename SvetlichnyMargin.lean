@@ -22,16 +22,16 @@ theorem part_total (C : Matching T y₀ I) : ∑ i, ∑ u, C.part i u = 1 := by
   simp only [C.part_sum,T.total]
 
 theorem cap_sum (C : Matching T y₀ I) (u : U) :
-    ∑ i, ((∑ v, C.part i v) * C.h i u) ≤ 16384*T.mass u := by
+    ∑ i, ((∑ v, C.part i v) * C.h i u) ≤ 2000000*T.mass u := by
   calc
-    _ ≤ ∑ i, ((∑ v, C.part i v) * (16384*T.mass u)) :=
+    _ ≤ ∑ i, ((∑ v, C.part i v) * (2000000*T.mass u)) :=
       Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (C.cap_bound i u)
         (Finset.sum_nonneg fun v _ => C.part_nonneg i v)
     _ = _ := by rw [← Finset.sum_mul,C.part_total,one_mul]
 
 theorem base_bound (x : X) (a : A) (u : U) :
     ∑ l, (family G l).base x a u ≤
-      720*radius^2*(1+16384)*(M x).p a*T.mass u := by
+      720*radius^2*(1+2000000)*(M x).p a*T.mass u := by
   have hb (i : I) (e : Sign) :
       ∑ b : (G i e).levels, ((G i e).term b).base x a u ≤
         120*(M x).p a*radius^2*(C.part i u + (∑ v, C.part i v)*C.h i u) :=
@@ -55,10 +55,10 @@ theorem margin (x : X) (a : A) (u : U) (ha : ¬C.bad M (C.cell u) x a) :
       (show dot (T.v y₀ u) (T.v y₀ u) = 1 from (N y₀).unit _)
       (le_of_not_gt ha) (C.near y₀ u)
     linarith [mul_le_mul_of_nonneg_left he hp]
-  · have hb : radius^2/4 + 720*radius^2*(1+16384) ≤ (3/32)^2/2 := by norm_num [radius]
+  · have hb : radius^2/4 + 720*radius^2*(1+2000000) ≤ (3/32)^2/2 := by norm_num [radius]
     linarith [mul_le_mul_of_nonneg_left (hb.trans (le_of_not_gt h)) hp,base_bound G x a u]
 
-def cost (m : ℝ) := m * (6*(40*radius*displacement*(1+16384)))
+def cost (m : ℝ) := m * (6*(40*radius*displacement*(1+2000000)))
 
 theorem layer_cost : small M T.mass (∑ l, changeTable (family G l))
     (cost (Fintype.card I)) := by
@@ -68,7 +68,7 @@ theorem layer_cost : small M T.mass (∑ l, changeTable (family G l))
     exact C.close y u _
   have h (i : I) (e : Sign) :=
     small_grid (C.sector M i e) (G i e) (C.part_le i) T.total
-      (by norm_num : (0:ℝ) ≤ 16384) (C.cap_bound i) (by unfold displacement; positivity) (hg i e)
+      (by norm_num : (0:ℝ) ≤ 2000000) (C.cap_bound i) (by unfold displacement; positivity) (hg i e)
   have H := small.sum (fun i => small.sum (h i))
   have hcard : (Fintype.card Sign : ℝ) = 6 := by norm_num [Sign]
   simp only [Index,family,Fintype.sum_sigma]

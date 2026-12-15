@@ -66,7 +66,7 @@ structure Matching (T : Transport N U) (y₀ : Y) (I : Type) [Fintype I]
   orthogonal : ∀ i, dot (z i) (b i) = 0
   cap_nonneg : ∀ i u, 0 ≤ h i u
   cap_total : ∀ i, ∑ u, h i u = 1
-  cap_bound : ∀ i u, h i u ≤ 16384*T.mass u
+  cap_bound : ∀ i u, h i u ≤ 2000000*T.mass u
   cap : ∀ i u, h i u ≠ 0 → distSq (b i) (T.v y₀ u) ≤ (1/32)^2
   near : ∀ y u, distSq (z (cell u)) (T.v y u) ≤ (radius/10)^2
   close : ∀ y u i, |T.v y u i - T.v y₀ u i| ≤ displacement

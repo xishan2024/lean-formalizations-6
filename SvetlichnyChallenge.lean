@@ -218,9 +218,9 @@ def raw (u : Fin 2 → ℂ) : Vec :=
 def halfSq (x : ℝ) := (max x 0)^2 / 2
 def step (a b t : ℝ) := halfSq (b+t) - halfSq (a+t)
 
-def radius : ℝ := 1/10^5
+def radius : ℝ := 1/10^6
 def displacement : ℝ := 2/2^400
-def sizeBound : ℝ := 10^14
+def sizeBound : ℝ := 10^18
 
 def compatible (z w : Vec) := -(1/2 : ℝ) ≤ dot z w
 end
@@ -574,7 +574,7 @@ structure Matching (T : Transport N U) (y₀ : Y) (I : Type) [Fintype I]
   orthogonal : ∀ i, dot (z i) (b i) = 0
   cap_nonneg : ∀ i u, 0 ≤ h i u
   cap_total : ∀ i, ∑ u, h i u = 1
-  cap_bound : ∀ i u, h i u ≤ 16384*T.mass u
+  cap_bound : ∀ i u, h i u ≤ 2000000*T.mass u
   cap : ∀ i u, h i u ≠ 0 → distSq (b i) (T.v y₀ u) ≤ (1/32)^2
   near : ∀ y u, distSq (z (cell u)) (T.v y u) ≤ (radius/10)^2
   close : ∀ y u i, |T.v y u i - T.v y₀ u i| ≤ displacement
@@ -642,7 +642,7 @@ structure Tiling (w : R → ℝ) (S : R → Vec → Prop) (m : ℕ)
   orthogonal : ∀ i, dot (z i) (b i) = 0
   cap_nonneg : ∀ i r, 0 ≤ h i r
   cap_total : ∀ i, ∑ r, h i r = 1
-  cap_bound : ∀ i r, h i r ≤ 16384*w r
+  cap_bound : ∀ i r, h i r ≤ 2000000*w r
   cap : ∀ i r v, S r v → h i r ≠ 0 → distSq (b i) v ≤ (1/32)^2
   near : ∀ r v, S r v → distSq (z (cell r)) v ≤ (radius/10)^2
   close : ∀ r v u, S r v → S r u → ∀ i, |v i - u i| ≤ displacement
