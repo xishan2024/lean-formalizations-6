@@ -9,7 +9,6 @@ public import Mathlib.Tactic
 set_option linter.unusedSectionVars false
 open scoped BigOperators
 namespace SingleCopyGisin
-
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 abbrev Config (X : ι → Type*) := (i : ι) → X i
 def restrict {X : ι → Type*} (s : Finset ι) (x : Config X) : (i : s) → X i := fun i => x i
@@ -34,11 +33,9 @@ structure Basis (k : ℕ) where
 noncomputable def born {d : Fin n → ℕ} (ψ : PureState d)
     (U : (i : Fin n) → Basis (d i)) (a : Word d) : ℝ :=
   ‖∑ z : Word d, (∏ i : Fin n, star ((U i).coef (z i) (a i))) * ψ.amp z‖ ^ 2
-
 end SingleCopyGisin
 
 namespace SingleCopyGisin
-
 noncomputable def rankLeafAmplitude {L Z : Type*} [Fintype Z] (M : L → Z → ℂ) (s : Z → ℂ) (l : L) : ℂ :=
   ∑ z, M l z * s z
 section LeafParseval
@@ -71,7 +68,6 @@ theorem rankLeafAmplitude_inner (M : L → Z → ℂ) (s u : Z → ℂ)
       intro z _
       simp only [hM, mul_ite, mul_one, mul_zero]
       simp
-
 end LeafParseval
 
 open scoped Matrix
@@ -89,14 +85,11 @@ theorem rank_basis_row_inner (V : Basis k) (a b : Fin k) :
   have hrow := congrArg (fun N : Matrix (Fin k) (Fin k) ℂ => N a b) hh
   simp only [Matrix.mul_apply,Matrix.one_apply,Matrix.conjTranspose_apply] at hrow
   exact hrow
-
 end SingleCopyGisin
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators
 noncomputable section
-
 variable {X Y A B C D : Type} [Fintype A] [Fintype B] [Fintype C] [Fintype D]
 
 structure Response (X A : Type) [Fintype A] where
@@ -119,15 +112,12 @@ def Local (P : X → Y → A → B → ℝ) : Prop := Nonempty (Model P)
 def coarsen [DecidableEq C] [DecidableEq D] (P : X → Y → A → B → ℝ)
     (f : X → A → C) (g : Y → B → D) (x : X) (y : Y) (c : C) (d : D) : ℝ :=
   ∑ a, ∑ b, if f x a = c ∧ g y b = d then P x y a b else 0
-
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators
 noncomputable section
-
 variable {Z A B : Type} [DecidableEq Z] [Fintype A] [Fintype B]
 variable {n k : ℕ} {d : Fin n → ℕ} {C : Fin n → Type} [∀ i, Fintype (C i)]
 
@@ -201,15 +191,13 @@ theorem mass_total (M : Frame (Fin 2) A) : ∑ a, mass M a = 1 := by
   norm_num
 
 theorem schmidt_half (U : Basis 2) (N : Frame (Fin 2) B) (a : Fin 2) :
-    ∑ b, pairProb (projective U) N a b = 1/2 := by
-  sorry
+    ∑ b, pairProb (projective U) N a b = 1/2 := by sorry
 
 theorem born_encoded (V : Encoder d) (U : (i : Fin (n+1)) → Basis (dims d i))
     (a : Fin 2) (b : Word d) :
     born (encoded V) U (splitWord d (a,b)) =
       pairProb (projective (U 0))
-        (compress V (productFrame (d := d) (fun i => projective (U i.succ)))) a b := by
-  sorry
+        (compress V (productFrame (d := d) (fun i => projective (U i.succ)))) a b := by sorry
 
 abbrev Vec := Fin 3 → ℝ
 def dot (t v : Vec) := ∑ i, t i * v i
@@ -235,15 +223,12 @@ def displacement : ℝ := 2/2^400
 def sizeBound : ℝ := 10^14
 
 def compatible (z w : Vec) := -(1/2 : ℝ) ≤ dot z w
-
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators
 noncomputable section
-
 variable {A B : Type} [Fintype A] [Fintype B]
 
 theorem raw_sq (M : Frame (Fin 2) A) (a : A) :
@@ -307,16 +292,13 @@ def transposeBloch (M : Frame (Fin 2) A) : Ensemble A where
 theorem born_bloch (M : Frame (Fin 2) A) (N : Frame (Fin 2) B) (a : A) (b : B) :
     pairProb M N a b =
       (bloch M).p a * (transposeBloch N).p b *
-        kernel ((bloch M).t a) ((transposeBloch N).t b) := by
-  sorry
-
+        kernel ((bloch M).t a) ((transposeBloch N).t b) := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 noncomputable section
-
 variable {Z A B X Y : Type} [Fintype Z] [DecidableEq Z] [Fintype A] [Fintype B]
 
 structure POVM (Z A : Type) [Fintype Z] [DecidableEq Z] [Fintype A] where
@@ -344,9 +326,7 @@ def refine (M : POVM Z A) : Frame Z (A × Z) where
     rw [Fintype.sum_prod_type]
     simp only [M.root_gram]
     rw [← Matrix.sum_apply, M.complete, Matrix.one_apply]
-
 end POVM
-
 variable {n : ℕ} {d : Fin n → ℕ} {C : Fin n → Type} [∀ i, Fintype (C i)]
 
 abbrev Refined (d : Fin n → ℕ) (C : Fin n → Type) :=
@@ -361,9 +341,7 @@ theorem joint_effect [∀ i, DecidableEq (C i)]
     (M : (i : Fin n) → POVM (Fin (d i)) (C i)) (b : Config C) (z w : Word d) :
     (∑ u : Refined d C, if forget d u = b then
       star ((jointFrame M).row u z) * (jointFrame M).row u w else 0) =
-    ∏ i, (M i).effect (b i) (z i) (w i) := by
-  sorry
-
+    ∏ i, (M i).effect (b i) (z i) (w i) := by sorry
 variable {T : Fin n → Type}
 
 def experiment [DecidableEq A] [∀ i, DecidableEq (C i)]
@@ -385,53 +363,41 @@ def POVMLocal (V : Encoder d) : Prop :=
     [∀ i, DecidableEq (C i)] (M : X → POVM (Fin 2) A)
     (N : (i : Fin n) → T i → POVM (Fin (d i)) (C i)), Local (experiment V M N)
 
-theorem FrameLocal.povm {V : Encoder d} (h : FrameLocal V) : POVMLocal V := by
-  sorry
+theorem FrameLocal.povm {V : Encoder d} (h : FrameLocal V) : POVMLocal V := by sorry
 
 theorem FrameLocal.basis {V : Encoder d} (h : FrameLocal V)
     [Fintype X] [∀ i, Fintype (T i)]
     (M : X → Basis 2) (N : (i : Fin n) → T i → Basis (d i)) :
     Local (fun x (y : Config T) a b =>
       born (encoded V) (Fin.cons (α := fun i => Basis (dims d i)) (M x)
-        (fun i => N i (y i))) (splitWord d (a,b))) := by
-  sorry
-
+        (fun i => N i (y i))) (splitWord d (a,b))) := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators Topology
 open Filter
 noncomputable section
-
 variable {n : ℕ} {d : Fin n → ℕ}
 
 theorem dense_genuine (hd : ∀ i, 2 ≤ d i) (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U)
-    (V : Encoder d) (hV : V.row ∈ U) : ∃ W : Encoder d, W.row ∈ U ∧ Genuine (encoded W) := by
-  sorry
-
+    (V : Encoder d) (hV : V.row ∈ U) : ∃ W : Encoder d, W.row ∈ U ∧ Genuine (encoded W) := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
-
 variable {X Y A B L : Type} [Fintype A] [Fintype B] [Fintype L]
 
 abbrev Table (X Y A B : Type) := X → Y → A → B → ℝ
-
 variable {P Q : Table X Y A B}
-
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators
 noncomputable section
-
 variable {X Y A B : Type} [Fintype A] [Fintype B]
 
 def fill (R : Response X A) (f : X → A → ℝ) (x : X) (a : A) : ℝ :=
@@ -454,16 +420,13 @@ def extend (P : Pad B) (g : Y → B → ℝ) (y : Y) (b : B) :=
 def complete (P : Pad B) (R : Response X A) (f : X → A → ℝ) (g : Y → B → ℝ) :
     Table X Y A B := fun x y a b =>
   fill R f x a * P.extend g y b + R.prob x a * (P.W b - P.extend g y b)
-
 end Pad
-
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
-
 variable {X Y A B I : Type} [Fintype A] [Fintype B] [Fintype I]
 
 structure Correction (X Y A B : Type) [Fintype A] [Fintype B] where
@@ -484,35 +447,25 @@ def neg (H : Correction X Y A B) (x : X) (a : A) := max (-H.f x a) 0
 
 def reserve (H : Correction X Y A B) (x : X) (a : A) (b : B) :=
   (fill H.R H.pos x a + fill H.R H.neg x a) * H.D b
-
 end Correction
-
 end
-end SingleCopyGisin.Svetlichny
 
-namespace SingleCopyGisin.Svetlichny
 noncomputable section
-
 theorem step_lipschitz {a b : ℝ} (hab : a ≤ b) (s t : ℝ) :
-    |step a b t - step a b s| ≤ (b-a)*|t-s| := by
-  sorry
+    |step a b t - step a b s| ≤ (b-a)*|t-s| := by sorry
 
 theorem finite_thresholds (r : ℝ) (hr : 0 ≤ r) (s : Finset ℝ)
     (hs : ∀ a ∈ s, |a| ≤ 2*r) :
     ∃ (u : Finset ℝ) (lo : ℝ → ℝ), s ⊆ u ∧
       (∀ a ∈ u, lo a ≤ a ∧ a ≤ 2*r) ∧ (∑ a ∈ u, (a - lo a)) = 4*r ∧
       ∀ x ∈ s, ∀ t : ℝ, t ≤ r →
-        (∑ a ∈ u, if a ≤ x then step (lo a) a t else 0) = halfSq (x+t) := by
-  sorry
-
+        (∑ a ∈ u, if a ≤ x then step (lo a) a t else 0) = halfSq (x+t) := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators
 noncomputable section
-
 variable {X Y A B U I L : Type} [Fintype A] [Fintype B] [Fintype U] [Fintype I] [Fintype L]
 
 def law (M : X → Ensemble A) (N : Y → Ensemble B) : Table X Y A B :=
@@ -534,7 +487,6 @@ variable [DecidableEq B] {N : Y → Ensemble B}
 def v (T : Transport N U) (y : Y) (u : U) : Vec := (N y).t (T.label y u)
 def lifted (T : Transport N U) (M : X → Ensemble A) : Table X Y A U :=
   fun x y => density M T.mass (T.v y) x
-
 end Transport
 
 structure Layer (X Y A U : Type) [Fintype A] [Fintype U] where
@@ -562,17 +514,13 @@ theorem local_of_layers [DecidableEq B] {N : Y → Ensemble B}
       ∑ l, ((E l).value x y a u - (E l).base x a u) =
         ∑ i, (H i).f x a * (H i).g y u)
     (hb : ∀ x a u, ∑ i, (H i).reserve x a u ≤ remainder M T.mass z E x a u) :
-    Local (law M N) := by
-  sorry
-
+    Local (law M N) := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
-
 open scoped BigOperators
 noncomputable section
-
 variable {X Y A B : Type} [Fintype A] [Fintype B] {n : ℕ} {d : Fin n → ℕ}
 
 def HasLayers (M : X → Ensemble A) (N : Y → Ensemble B) : Prop := by
@@ -594,22 +542,16 @@ def MeasuredLayers (V : Encoder d) : Prop :=
 theorem genuine_local_of_open_layers (hd : ∀ i, 2 ≤ d i)
     (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U) (V : Encoder d) (hV : V.row ∈ U)
     (h : ∀ W : Encoder d, W.row ∈ U → MeasuredLayers W) :
-    ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
-  sorry
-
+    ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by sorry
 end
-end SingleCopyGisin.Svetlichny
 
-namespace SingleCopyGisin.Svetlichny
 noncomputable section
-
 structure Cells (U I : Type) [Fintype U] where
   cell : U → I
   e : I → U → ℝ
   total : ∀ i, ∑ u, e i u = 1
   support : ∀ i u, cell u ≠ i → e i u = 0
   nonneg : ∀ i u, 0 ≤ e i u
-
 variable {U : Type} [Fintype U]
 
 structure Partition (w : U → ℝ) (I : Type) (K : ℝ) extends Cells U I where
@@ -617,7 +559,6 @@ structure Partition (w : U → ℝ) (I : Type) (K : ℝ) extends Cells U I where
   sum : ∑ u, w u = 1
   norm : ∀ i u, e i u ≤ K * w u
   large : 1 ≤ K
-
 variable {X Y A B U I : Type} [Fintype A] [Fintype B] [Fintype U] [Fintype I]
 variable [DecidableEq B] [DecidableEq I] {M : X → Ensemble A} {N : Y → Ensemble B}
 variable {T : Transport N U} {y₀ : Y}
@@ -646,14 +587,10 @@ def link (i j : I) := compatible (C.z i) (C.z j)
 def Five : Prop := ∀ i j : I, ∃ s : Fin 5 → I,
   (∀ t, C.link i (s t) ∧ C.link (s t) j) ∧
   ∀ t v, t ≠ v → 4*radius^2 ≤ distSq (C.z (s t)) (C.z (s v))
-
 end Matching
 end
-end SingleCopyGisin.Svetlichny
 
-namespace SingleCopyGisin.Svetlichny
 noncomputable section
-
 variable {X Y A B : Type} [Fintype A] [Fintype B] {n : ℕ} {d : Fin n → ℕ}
 
 def Matched (N : Y → Ensemble B) : Prop := by
@@ -661,8 +598,7 @@ def Matched (N : Y → Ensemble B) : Prop := by
   exact ∀ y₀ : Y, ∃ (u m : ℕ) (T : Transport N (Fin u)) (C : Matching T y₀ (Fin m)), C.Five
 
 theorem Matched.locality [Fintype X] {N : Y → Ensemble B}
-    (h : Matched N) (M : X → Ensemble A) : Local (law M N) := by
-  sorry
+    (h : Matched N) (M : X → Ensemble A) : Local (law M N) := by sorry
 
 def ProductMatching (V : Encoder d) : Prop :=
   ∀ (T : Fin n → Type) [∀ i, Fintype (T i)]
@@ -670,14 +606,12 @@ def ProductMatching (V : Encoder d) : Prop :=
     Matched (fun y : Config T =>
       transposeBloch (compress V (productFrame (fun i => N i (y i)))))
 
-theorem ProductMatching.frame {V : Encoder d} (h : ProductMatching V) : FrameLocal V := by
-  sorry
+theorem ProductMatching.frame {V : Encoder d} (h : ProductMatching V) : FrameLocal V := by sorry
 
 theorem genuine_local_of_open_matching (hd : ∀ i, 2 ≤ d i)
     (U : Set (Word d → Fin 2 → ℂ)) (hU : IsOpen U) (V : Encoder d) (hV : V.row ∈ U)
     (h : ∀ W : Encoder d, W.row ∈ U → ProductMatching W) :
-    ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
-  sorry
+    ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by sorry
 
 abbrev triple (d : ℕ) := fun _ : Fin 3 => d
 
@@ -685,15 +619,10 @@ theorem four_of_open_matching {d : ℕ} (hd : 2 ≤ d)
     (U : Set (Word (triple d) → Fin 2 → ℂ)) (hU : IsOpen U)
     (V : Encoder (triple d)) (hV : V.row ∈ U)
     (h : ∀ W : Encoder (triple d), W.row ∈ U → ProductMatching W) :
-    ∃ W : Encoder (triple d), Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
-  sorry
-
+    ∃ W : Encoder (triple d), Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by sorry
 end
-end SingleCopyGisin.Svetlichny
 
-namespace SingleCopyGisin.Svetlichny
 noncomputable section
-
 variable {R Y B : Type} [Fintype R] [Fintype Y] [Fintype B]
 variable {m n : ℕ} {d : Fin n → ℕ} {w : R → ℝ} {S : R → Vec → Prop} {L : ℝ}
 
@@ -726,14 +655,11 @@ def Covers (V : Encoder d) (w : R → ℝ) (S : R → Vec → Prop) : Prop :=
     Nonempty (Coupling w (transposeBloch (compress V (productFrame M))) S)
 
 theorem Covers.matching {V : Encoder d} (h : Covers V w S) (C : Tiling w S m) :
-    ProductMatching V := by
-  sorry
+    ProductMatching V := by sorry
 
 def gap (u v : Fin 2 → ℂ) := ∑ j, ‖u j - v j‖^2
-
 end
 noncomputable section
-
 variable {R B : Type} [Fintype R] [Fintype B]
 variable {w : R → ℝ} {S : R → Vec → Prop} {m n : ℕ} {d : Fin n → ℕ}
 
@@ -759,48 +685,37 @@ def Accurate (w : R → ℝ) (V : Encoder d) (ε : ℝ) : Prop :=
 
 theorem sufficient (C : Tiling w S m) (hw : ∀ i, 0 < w i) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ {n : ℕ} {d : Fin n → ℕ} (V : Encoder d),
-      F.Accurate w V ε → ProductMatching V := by
-  sorry
+      F.Accurate w V ε → ProductMatching V := by sorry
 
 def Regular (F : Tests S) (L : ℝ) : Prop := 1 ≤ L ∧
   ∀ i t v, dot t t = 1 → dot v v = 1 → (F.f i t - F.f i v)^2 ≤ L*distSq t v
-
 end Tests
 end
 noncomputable section
-
 variable {R B : Type} [Fintype R] [Fintype B] {S : R → Vec → Prop}
 variable {n m : ℕ} {d : Fin n → ℕ} {w : R → ℝ} {L : ℝ}
 
 namespace Tests
-
 variable (F : Tests S)
 
 theorem uniform (hr : F.Regular L) (V W : Encoder d) (M : Frame (Word d) B) (i : R) :
     (F.average (transposeBloch (compress V M)) i -
       F.average (transposeBloch (compress W M)) i)^2 ≤
-        4*L*∑ z, gap (V.row z) (W.row z) := by
-  sorry
+        4*L*∑ z, gap (V.row z) (W.row z) := by sorry
 
 theorem genuine (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ {n : ℕ} {d : Fin n → ℕ}, (∀ i, 2 ≤ d i) →
       ∀ V : Encoder d, F.Accurate w V ε →
-        ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
-  sorry
+        ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by sorry
 
 theorem four (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
     (h : ∀ ε : ℝ, 0 < ε → ∃ k : ℕ, 2 ≤ k ∧ ∃ V : Encoder (triple k), F.Accurate w V ε) :
     ∃ (k : ℕ) (_ : 2 ≤ k) (W : Encoder (triple k)),
-      Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
-  sorry
-
+      Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by sorry
 end Tests
 end
-end SingleCopyGisin.Svetlichny
 
-namespace SingleCopyGisin.Svetlichny
 noncomputable section
-
 abbrev qubits (k : ℕ) := fun _ : Fin k => 2
 
 namespace Tests
@@ -810,9 +725,7 @@ variable {m k : ℕ} {L ε : ℝ} {F : Tests S}
 theorem all_qubits (F : Tests S) (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
     (h : ∀ ε : ℝ, 0 < ε → ∃ k : ℕ, 1 ≤ k ∧ ∃ V : Encoder (triple (2^k)), F.Accurate w V ε) :
     ∃ (k : ℕ) (_ : 1 ≤ k) (W : Encoder (qubits (3*k))),
-      Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
-  sorry
-
+      Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by sorry
 end Tests
 end
 end SingleCopyGisin.Svetlichny
@@ -820,7 +733,6 @@ end SingleCopyGisin.Svetlichny
 namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
-
 variable {A Z : Type} [Fintype A] [Fintype Z] {d : ℕ}
 
 def energy (u : Z → ℂ) := ∑ z, ‖u z‖^2
@@ -833,7 +745,6 @@ theorem energy_scale (r : ℝ) (u : Z → ℂ) :
   simp [energy,mul_pow,Complex.norm_real,Real.norm_eq_abs,Finset.mul_sum]
 
 abbrev Ray (d : ℕ) := {u : Fin d → ℂ // energy u = 1}
-
 variable [NeZero d]
 
 def ray (u : Fin d → ℂ) : Ray d :=
@@ -860,23 +771,19 @@ def sampling (M : Frame (Fin d) A) : Distribution A where
 
 theorem isotropic (M : Frame (Fin d) A) (i j : Fin d) :
     ∑ a, (M.sampling.p a : ℂ) * (star ((ray (M.row a)).val i) * (ray (M.row a)).val j) =
-      (if i = j then 1 else 0) / (d : ℂ) := by
-  sorry
-
+      (if i = j then 1 else 0) / (d : ℂ) := by sorry
 end Frame
 
 def spin (u : Fin 2 → ℂ) : Vec :=
   transposeDir (if energy u / ((2:ℕ) : ℝ) = 0 then ![0,0,1] else fun i => raw u i / (energy u / ((2:ℕ) : ℝ)))
 
 def moment (f : Vec → ℝ) (u : Fin 2 → ℂ) := energy u / ((2:ℕ) : ℝ) * f (spin u)
-
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
-
 variable {A I R : Type} [Fintype A] [Fintype I] [Fintype R]
 variable {B : I → Type} [∀ i, Fintype (B i)] {S : R → Vec → Prop}
 
@@ -890,9 +797,7 @@ def independent [DecidableEq I] (P : ∀ i, Distribution (B i)) : Distribution (
   total := by
     rw [← Fintype.prod_sum (fun i => (P i).p)]
     simp [fun i => (P i).total]
-
 end Distribution
-
 variable {d : ℕ}
 
 def productRay (u : Fin 3 → Ray d) (z : Word (triple d)) := ∏ i, (u i).val (z i)
@@ -902,7 +807,6 @@ def projectRay (V : Encoder (triple d)) (u : Fin 3 → Ray d) (j : Fin 2) :=
 
 def score (V : Encoder (triple d)) (f : Vec → ℝ) (u : Fin 3 → Ray d) :=
   (d : ℝ)^3 * moment f (projectRay V u)
-
 variable [NeZero d] {C : Fin 3 → Type} [∀ i, Fintype (C i)]
 variable (M : ∀ i, Frame (Fin d) (C i))
 
@@ -911,18 +815,14 @@ def outcomeRays (b : Config C) (i : Fin 3) := ray ((M i).row (b i))
 theorem Tests.average_eq (F : Tests S) (V : Encoder (triple d)) (i : R) :
     F.average (transposeBloch (compress V (productFrame M))) i =
     (Distribution.independent fun j => (M j).sampling).mean
-      (fun b => score V (F.f i) (outcomeRays M b)) := by
-  sorry
-
+      (fun b => score V (F.f i) (outcomeRays M b)) := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
 namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
-
 namespace Distribution
-
 variable {I A J : Type} [Fintype I] [DecidableEq I] [Fintype A] [Fintype J]
 variable {B : I → Type} [∀ i, Fintype (B i)] {n : ℕ}
 
@@ -939,13 +839,11 @@ def sample (P : Distribution A) (n : ℕ) : Distribution (Fin n → A) where
   total := by
     rw [← Fintype.prod_sum (fun _ : Fin n => P.p)]
     simp [P.total]
-
 variable (P : ∀ i, Distribution (B i))
 
 def samples (n : ℕ) := independent (B := fun i => Fin n → B i) fun i => (P i).sample n
 
 def select (s : ∀ i, Fin n → B i) (x : I → Fin n) : Config B := fun i => s i (x i)
-
 end Distribution
 end
 end SingleCopyGisin.Svetlichny
@@ -953,18 +851,15 @@ end SingleCopyGisin.Svetlichny
 namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 noncomputable section
-
 namespace Distribution
 variable {I A : Type} [Fintype I] [Fintype A]
 
 def prob (P : Distribution A) (E : A → Prop) : ℝ := by
   classical
   exact P.mean fun a => if E a then 1 else 0
-
 end Distribution
 
 open Distribution
-
 variable {d n : ℕ} [NeZero d] [NeZero n] {R : Type} [Fintype R] {S : R → Vec → Prop}
 variable {B : Fin 3 → Type} [∀ i, Fintype (B i)]
 
@@ -980,9 +875,7 @@ theorem Tests.empirical_eq (F : Tests S) (V : Encoder (triple d)) (i : R)
     (M : ∀ j, Frame (Fin d) (B j)) :
     (samples (fun j => (M j).sampling) n).mean (fun s =>
       empiricalScore V (F.f i) (sampledRays M s)) =
-        F.average (transposeBloch (compress V (productFrame M))) i := by
-  sorry
-
+        F.average (transposeBloch (compress V (productFrame M))) i := by sorry
 end
 end SingleCopyGisin.Svetlichny
 
@@ -990,7 +883,6 @@ namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 open Distribution
 noncomputable section
-
 variable {d n k : ℕ} [NeZero n] {R : Type} [Fintype R] {S : R → Vec → Prop}
 variable {w : R → ℝ} {L δ η α : ℝ}
 
@@ -1003,7 +895,6 @@ def meshError (d k : ℕ) (L : ℝ) :=
 
 namespace Tests
 variable (F : Tests S)
-
 end Tests
 end
 end SingleCopyGisin.Svetlichny
@@ -1012,11 +903,8 @@ namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators
 open Distribution
 noncomputable section
-
 namespace Distribution
-
 end Distribution
-
 variable {d n k : ℕ} [NeZero d] [NeZero n] {R : Type} [Fintype R] {S : R → Vec → Prop}
 variable {w : R → ℝ} {L ε α β δ η : ℝ}
 
@@ -1037,9 +925,7 @@ theorem concentration (hr : F.Regular L) (hw : ∀ i, 0 ≤ w i ∧ w i ≤ 1)
       P.prob (fun a => δ < |empiricalScore (V a) (F.f i) s - w i|) ≤ α)
     (hc : (Fintype.card R : ℝ)*(2*k+1:ℝ)^(6*d*n)*α < 1)
     (hε : δ + η + 3*β*(d : ℝ)^3 < ε) :
-    ∃ W : Encoder (triple d), F.Accurate w W ε := by
-  sorry
-
+    ∃ W : Encoder (triple d), F.Accurate w W ε := by sorry
 end Tests
 end
 end SingleCopyGisin.Svetlichny
@@ -1048,11 +934,9 @@ namespace SingleCopyGisin.Svetlichny
 open scoped BigOperators Topology
 open Filter
 noncomputable section
-
 def CovarianceDecay : Prop :=
   ∃ r : ℝ, 0 ≤ r ∧ r < 1 ∧ ∀ᶠ a : ℕ in atTop, ∀ [NeZero a],
     CovarianceTail (a^2) (a^3) ((↑(a^2 : ℕ) : ℝ)*r^a)
-
 variable {R : Type} [Fintype R] {S : R → Vec → Prop}
 variable {w : R → ℝ} {m : ℕ} {L : ℝ}
 
@@ -1064,21 +948,17 @@ def EncodingDecay (F : Tests S) (w : R → ℝ) : Prop :=
       ∀ s : TripleSample (a^2) (a^3), BoundedSample s → ∀ i : R,
         P.prob (fun b => δ < |empiricalScore (V b) (F.f i) s - w i|) ≤
           ((2:ℕ) : ℝ)*Real.exp (-(c*(↑(a^2 : ℕ) : ℝ)^3))
-
 variable (F : Tests S)
 
 theorem large_dimension (hr : F.Regular L) (hw : ∀ i, 0 ≤ w i ∧ w i ≤ 1)
     (ht : CovarianceDecay) (hv : F.EncodingDecay w) (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ a : ℕ in atTop, ∃ V : Encoder (triple (a^2)), F.Accurate w V ε := by
-  sorry
+    ∀ᶠ a : ℕ in atTop, ∃ V : Encoder (triple (a^2)), F.Accurate w V ε := by sorry
 
 theorem four_and_qubits (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
     (ht : CovarianceDecay) (hv : F.EncodingDecay w) :
     ∀ᶠ j : ℕ in atTop, ∃ (V : Encoder (triple (2^(j*2)))) (W : Encoder (qubits (3*(j*2)))),
       (Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V) ∧
-        (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by
-  sorry
-
+        (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by sorry
 end Tests
 end
 end SingleCopyGisin.Svetlichny
@@ -1086,17 +966,13 @@ end SingleCopyGisin.Svetlichny
 namespace SingleCopyGisin.Svetlichny
 open Filter
 noncomputable section
-
-theorem covariance_decay : CovarianceDecay := by
-  sorry
+theorem covariance_decay : CovarianceDecay := by sorry
 
 theorem Tests.encodings {R : Type} [Fintype R] {S : R → Vec → Prop}
     {m : ℕ} {w : R → ℝ} {L : ℝ} (F : Tests S) (C : Tiling w S m)
     (hw : ∀ i, 0 < w i) (hr : F.Regular L) (hv : F.EncodingDecay w) :
     ∀ᶠ j : ℕ in atTop, ∃ (V : Encoder (triple (2^(j*2)))) (W : Encoder (qubits (3*(j*2)))),
       (Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V) ∧
-        (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by
-  sorry
-
+        (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by sorry
 end
 end SingleCopyGisin.Svetlichny
