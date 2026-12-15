@@ -16,7 +16,12 @@
     "SingleCopyGisin.Svetlichny.Matched.locality",
     "SingleCopyGisin.Svetlichny.ProductMatching.frame",
     "SingleCopyGisin.Svetlichny.genuine_local_of_open_matching",
-    "SingleCopyGisin.Svetlichny.four_of_open_matching"
+    "SingleCopyGisin.Svetlichny.four_of_open_matching",
+    "SingleCopyGisin.Svetlichny.Covers.matching",
+    "SingleCopyGisin.Svetlichny.Tests.sufficient",
+    "SingleCopyGisin.Svetlichny.Tests.uniform",
+    "SingleCopyGisin.Svetlichny.Tests.genuine",
+    "SingleCopyGisin.Svetlichny.Tests.four"
   ],
   "permitted_axioms": [
     "propext",

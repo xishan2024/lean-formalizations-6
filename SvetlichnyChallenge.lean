@@ -690,3 +690,110 @@ theorem four_of_open_matching {d : ℕ} (hd : 2 ≤ d)
 
 end
 end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+noncomputable section
+
+variable {R Y B : Type} [Fintype R] [Fintype Y] [Fintype B]
+variable {m n : ℕ} {d : Fin n → ℕ} {w : R → ℝ} {S : R → Vec → Prop} {L : ℝ}
+
+structure Coupling (w : R → ℝ) (N : Ensemble B) (S : R → Vec → Prop) where
+  K : Response R B
+  sends : ∀ b, ∑ r, w r * K.prob r b = N.p b
+  support : ∀ r b, K.prob r b ≠ 0 → S r (N.t b)
+
+structure Tiling (w : R → ℝ) (S : R → Vec → Prop) (m : ℕ)
+    extends Partition w (Fin m) sizeBound where
+  z : Fin m → Vec
+  b : Fin m → Vec
+  h : Fin m → R → ℝ
+  card : (Fintype.card (Fin m) : ℝ) ≤ sizeBound
+  unit : ∀ i, dot (z i) (z i) = 1
+  unit_b : ∀ i, dot (b i) (b i) = 1
+  orthogonal : ∀ i, dot (z i) (b i) = 0
+  cap_nonneg : ∀ i r, 0 ≤ h i r
+  cap_total : ∀ i, ∑ r, h i r = 1
+  cap_bound : ∀ i r, h i r ≤ 16384*w r
+  cap : ∀ i r v, S r v → h i r ≠ 0 → distSq (b i) v ≤ (1/32)^2
+  near : ∀ r v, S r v → distSq (z (cell r)) v ≤ (radius/10)^2
+  close : ∀ r v u, S r v → S r u → ∀ i, |v i - u i| ≤ displacement
+  five : ∀ i j, ∃ s : Fin 5 → Fin m,
+    (∀ t, compatible (z i) (z (s t)) ∧ compatible (z (s t)) (z j)) ∧
+    ∀ t v, t ≠ v → 4*radius^2 ≤ distSq (z (s t)) (z (s v))
+
+def Covers (V : Encoder d) (w : R → ℝ) (S : R → Vec → Prop) : Prop :=
+  ∀ (B : Fin n → Type) [∀ i, Fintype (B i)] (M : ∀ i, Frame (Fin (d i)) (B i)),
+    Nonempty (Coupling w (transposeBloch (compress V (productFrame M))) S)
+
+theorem Covers.matching {V : Encoder d} (h : Covers V w S) (C : Tiling w S m) :
+    ProductMatching V := by
+  sorry
+
+def gap (u v : Fin 2 → ℂ) := ∑ j, ‖u j - v j‖^2
+
+end
+noncomputable section
+
+variable {R B : Type} [Fintype R] [Fintype B]
+variable {w : R → ℝ} {S : R → Vec → Prop} {m n : ℕ} {d : Fin n → ℕ}
+
+structure Tests (S : R → Vec → Prop) where
+  edge : R → R → Prop
+  refl : ∀ i, edge i i
+  symm : ∀ i j, edge i j → edge j i
+  root : R
+  connected : ∀ i, Relation.ReflTransGen edge root i
+  f : R → Vec → ℝ
+  nonneg : ∀ i v, dot v v = 1 → 0 ≤ f i v
+  total : ∀ v, dot v v = 1 → ∑ i, f i v = 1
+  support : ∀ i j v, dot v v = 1 → edge i j → f j v ≠ 0 → S i v
+
+namespace Tests
+variable (F : Tests S) (N : Ensemble B)
+
+def average (j : R) := ∑ b, N.p b * F.f j (N.t b)
+
+def Accurate (w : R → ℝ) (V : Encoder d) (ε : ℝ) : Prop :=
+  ∀ (B : Fin n → Type) [∀ i, Fintype (B i)] (M : ∀ i, Frame (Fin (d i)) (B i)) (i : R),
+    |F.average (transposeBloch (compress V (productFrame M))) i - w i| < ε
+
+theorem sufficient (C : Tiling w S m) (hw : ∀ i, 0 < w i) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ {n : ℕ} {d : Fin n → ℕ} (V : Encoder d),
+      F.Accurate w V ε → ProductMatching V := by
+  sorry
+
+def Regular (F : Tests S) (L : ℝ) : Prop := 1 ≤ L ∧
+  ∀ i t v, dot t t = 1 → dot v v = 1 → (F.f i t - F.f i v)^2 ≤ L*distSq t v
+
+end Tests
+end
+noncomputable section
+
+variable {R B : Type} [Fintype R] [Fintype B] {S : R → Vec → Prop}
+variable {n m : ℕ} {d : Fin n → ℕ} {w : R → ℝ} {L : ℝ}
+
+namespace Tests
+
+variable (F : Tests S)
+
+theorem uniform (hr : F.Regular L) (V W : Encoder d) (M : Frame (Word d) B) (i : R) :
+    (F.average (transposeBloch (compress V M)) i -
+      F.average (transposeBloch (compress W M)) i)^2 ≤
+        4*L*∑ z, gap (V.row z) (W.row z) := by
+  sorry
+
+theorem genuine (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ {n : ℕ} {d : Fin n → ℕ}, (∀ i, 2 ≤ d i) →
+      ∀ V : Encoder d, F.Accurate w V ε →
+        ∃ W : Encoder d, Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
+  sorry
+
+theorem four (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
+    (h : ∀ ε : ℝ, 0 < ε → ∃ k : ℕ, 2 ≤ k ∧ ∃ V : Encoder (triple k), F.Accurate w V ε) :
+    ∃ (k : ℕ) (_ : 2 ≤ k) (W : Encoder (triple k)),
+      Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W := by
+  sorry
+
+end Tests
+end
+end SingleCopyGisin.Svetlichny

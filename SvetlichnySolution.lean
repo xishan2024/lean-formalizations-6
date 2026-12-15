@@ -1,3 +1,3 @@
 module
 
-public import SvetlichnyEncoding
+public import SvetlichnyUniform
