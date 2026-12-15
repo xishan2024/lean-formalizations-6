@@ -79,13 +79,14 @@ theorem isotropic (M : Frame (Fin d) A) (i j : Fin d) :
 end Frame
 
 def spin (u : Fin 2 → ℂ) : Vec :=
-  transposeDir (if energy u / 2 = 0 then ![0,0,1] else fun i => raw u i / (energy u / 2))
+  transposeDir (if energy u / ((2:ℕ) : ℝ) = 0 then ![0,0,1] else fun i => raw u i / (energy u / ((2:ℕ) : ℝ)))
 
 theorem spin_unit (u : Fin 2 → ℂ) : dot (spin u) (spin u) = 1 := by
   have he : dot (raw u) (raw u) = (energy u / 2)^2 := by
     simp [dot, Fin.sum_univ_three,raw,energy,Fin.sum_univ_two,Complex.sq_norm,Complex.normSq_apply]
     ring
   unfold spin
+  simp only [Nat.cast_ofNat]
   split
   · simp [dot,Fin.sum_univ_three,transposeDir]
   · rename_i h
@@ -95,7 +96,7 @@ theorem spin_unit (u : Fin 2 → ℂ) : dot (spin u) (spin u) = 1 := by
       exact he
     simpa [dot,Fin.sum_univ_three,transposeDir] using h'
 
-def moment (f : Vec → ℝ) (u : Fin 2 → ℂ) := energy u / 2 * f (spin u)
+def moment (f : Vec → ℝ) (u : Fin 2 → ℂ) := energy u / ((2:ℕ) : ℝ) * f (spin u)
 
 theorem moment_scale (f : Vec → ℝ) (r : ℝ) (u : Fin 2 → ℂ) :
     moment f (fun i => (r : ℂ)*u i) = r^2 * moment f u := by
@@ -107,6 +108,7 @@ theorem moment_scale (f : Vec → ℝ) (r : ℝ) (u : Fin 2 → ℂ) :
   · simp [moment,energy,hr]
   have hs : spin (fun i => (r : ℂ)*u i) = spin u := by
     unfold spin
+    simp only [Nat.cast_ofNat]
     rw [energy_scale,ite_eq_right (by positivity : r^2 * energy u / 2 ≠ 0),ite_eq_right (by positivity : energy u / 2 ≠ 0)]
     congr 1
     funext i

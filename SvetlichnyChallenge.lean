@@ -816,3 +816,269 @@ theorem all_qubits (F : Tests S) (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : 
 end Tests
 end
 end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators
+noncomputable section
+
+variable {A Z : Type} [Fintype A] [Fintype Z] {d : ℕ}
+
+def energy (u : Z → ℂ) := ∑ z, ‖u z‖^2
+
+theorem energy_nonneg (u : Z → ℂ) : 0 ≤ energy u :=
+  Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+theorem energy_scale (r : ℝ) (u : Z → ℂ) :
+    energy (fun z => (r : ℂ) * u z) = r^2 * energy u := by
+  simp [energy,mul_pow,Complex.norm_real,Real.norm_eq_abs,Finset.mul_sum]
+
+abbrev Ray (d : ℕ) := {u : Fin d → ℂ // energy u = 1}
+
+variable [NeZero d]
+
+def ray (u : Fin d → ℂ) : Ray d :=
+  if h : energy u = 0 then
+    ⟨fun i => if i = 0 then 1 else 0,by simp [energy,apply_ite (fun z : ℂ => ‖z‖^2)]⟩
+  else
+    ⟨fun i => ((Real.sqrt (energy u))⁻¹ : ℝ) * u i,by
+      rw [energy_scale,inv_pow,Real.sq_sqrt (energy_nonneg _),inv_mul_cancel₀ h]⟩
+
+structure Distribution (A : Type) [Fintype A] where
+  p : A → ℝ
+  nonneg : ∀ a, 0 ≤ p a
+  total : ∑ a, p a = 1
+
+namespace Frame
+
+def sampling (M : Frame (Fin d) A) : Distribution A where
+  p a := energy (M.row a) / d
+  nonneg a := div_nonneg (energy_nonneg _) (by positivity)
+  total := by
+    unfold energy
+    rw [← Finset.sum_div,Finset.sum_comm]
+    simp [M.norm_col,NeZero.ne d]
+
+theorem isotropic (M : Frame (Fin d) A) (i j : Fin d) :
+    ∑ a, (M.sampling.p a : ℂ) * (star ((ray (M.row a)).val i) * (ray (M.row a)).val j) =
+      (if i = j then 1 else 0) / (d : ℂ) := by
+  sorry
+
+end Frame
+
+def spin (u : Fin 2 → ℂ) : Vec :=
+  transposeDir (if energy u / ((2:ℕ) : ℝ) = 0 then ![0,0,1] else fun i => raw u i / (energy u / ((2:ℕ) : ℝ)))
+
+def moment (f : Vec → ℝ) (u : Fin 2 → ℂ) := energy u / ((2:ℕ) : ℝ) * f (spin u)
+
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators
+noncomputable section
+
+variable {A I R : Type} [Fintype A] [Fintype I] [Fintype R]
+variable {B : I → Type} [∀ i, Fintype (B i)] {S : R → Vec → Prop}
+
+namespace Distribution
+
+def mean (P : Distribution A) (g : A → ℝ) := ∑ a, P.p a * g a
+
+def independent [DecidableEq I] (P : ∀ i, Distribution (B i)) : Distribution (Config B) where
+  p a := ∏ i, (P i).p (a i)
+  nonneg a := Finset.prod_nonneg fun i _ => (P i).nonneg _
+  total := by
+    rw [← Fintype.prod_sum (fun i => (P i).p)]
+    simp [fun i => (P i).total]
+
+end Distribution
+
+variable {d : ℕ}
+
+def productRay (u : Fin 3 → Ray d) (z : Word (triple d)) := ∏ i, (u i).val (z i)
+
+def projectRay (V : Encoder (triple d)) (u : Fin 3 → Ray d) (j : Fin 2) :=
+  ∑ z, productRay u z * V.row z j
+
+def score (V : Encoder (triple d)) (f : Vec → ℝ) (u : Fin 3 → Ray d) :=
+  (d : ℝ)^3 * moment f (projectRay V u)
+
+variable [NeZero d] {C : Fin 3 → Type} [∀ i, Fintype (C i)]
+variable (M : ∀ i, Frame (Fin d) (C i))
+
+def outcomeRays (b : Config C) (i : Fin 3) := ray ((M i).row (b i))
+
+theorem Tests.average_eq (F : Tests S) (V : Encoder (triple d)) (i : R) :
+    F.average (transposeBloch (compress V (productFrame M))) i =
+    (Distribution.independent fun j => (M j).sampling).mean
+      (fun b => score V (F.f i) (outcomeRays M b)) := by
+  sorry
+
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators
+noncomputable section
+
+namespace Distribution
+
+variable {I A J : Type} [Fintype I] [DecidableEq I] [Fintype A] [Fintype J]
+variable {B : I → Type} [∀ i, Fintype (B i)] {n : ℕ}
+
+def uniform (J : Type) [Fintype J] [Nonempty J] : Distribution J where
+  p _ := 1 / Fintype.card J
+  nonneg _ := by positivity
+  total := by
+    rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_one_div]
+    exact div_self (by positivity)
+
+def sample (P : Distribution A) (n : ℕ) : Distribution (Fin n → A) where
+  p a := ∏ j, P.p (a j)
+  nonneg a := Finset.prod_nonneg fun _ _ => P.nonneg _
+  total := by
+    rw [← Fintype.prod_sum (fun _ : Fin n => P.p)]
+    simp [P.total]
+
+variable (P : ∀ i, Distribution (B i))
+
+def samples (n : ℕ) := independent (B := fun i => Fin n → B i) fun i => (P i).sample n
+
+def select (s : ∀ i, Fin n → B i) (x : I → Fin n) : Config B := fun i => s i (x i)
+
+end Distribution
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators
+noncomputable section
+
+namespace Distribution
+variable {I A : Type} [Fintype I] [Fintype A]
+
+def prob (P : Distribution A) (E : A → Prop) : ℝ := by
+  classical
+  exact P.mean fun a => if E a then 1 else 0
+
+end Distribution
+
+open Distribution
+
+variable {d n : ℕ} [NeZero d] [NeZero n] {R : Type} [Fintype R] {S : R → Vec → Prop}
+variable {B : Fin 3 → Type} [∀ i, Fintype (B i)]
+
+abbrev TripleSample (d n : ℕ) := Fin 3 → Fin n → Ray d
+
+def empiricalScore (V : Encoder (triple d)) (f : Vec → ℝ) (s : TripleSample d n) :=
+  (uniform (Fin 3 → Fin n)).mean (fun x => score V f (select s x))
+
+def sampledRays (M : ∀ i, Frame (Fin d) (B i)) (s : ∀ i, Fin n → B i) : TripleSample d n :=
+  fun i j => ray ((M i).row (s i j))
+
+theorem Tests.empirical_eq (F : Tests S) (V : Encoder (triple d)) (i : R)
+    (M : ∀ j, Frame (Fin d) (B j)) :
+    (samples (fun j => (M j).sampling) n).mean (fun s =>
+      empiricalScore V (F.f i) (sampledRays M s)) =
+        F.average (transposeBloch (compress V (productFrame M))) i := by
+  sorry
+
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators
+open Distribution
+noncomputable section
+
+variable {d n k : ℕ} [NeZero n] {R : Type} [Fintype R] {S : R → Vec → Prop}
+variable {w : R → ℝ} {L δ η α : ℝ}
+
+def BoundedSample (s : TripleSample d n) : Prop :=
+  ∀ (i : Fin 3) (u : Fin d → ℂ),
+    ∑ j, ‖∑ a, (s i j).val a * u a‖^2 ≤ (((2:ℕ) : ℝ)*(n : ℝ)/d) * energy u
+
+def meshError (d k : ℕ) (L : ℝ) :=
+  (d : ℝ)^6 * (8*L*((d : ℝ)^3 * (6/(k : ℝ))^2))
+
+namespace Tests
+variable (F : Tests S)
+
+end Tests
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators
+open Distribution
+noncomputable section
+
+namespace Distribution
+
+end Distribution
+
+variable {d n k : ℕ} [NeZero d] [NeZero n] {R : Type} [Fintype R] {S : R → Vec → Prop}
+variable {w : R → ℝ} {L ε α β δ η : ℝ}
+
+def CovarianceTail (d n : ℕ) [NeZero d] (β : ℝ) : Prop :=
+  ∀ (A : Type) [Fintype A] (M : Frame (Fin d) A),
+    (M.sampling.sample n).prob (fun s =>
+      ¬ ∀ u : Fin d → ℂ, (∑ j, ‖∑ a, (ray (M.row (s j))).val a * u a‖^2) ≤
+        (((2:ℕ) : ℝ)*(n : ℝ)/d) * energy u) ≤ β
+
+namespace Tests
+variable (F : Tests S)
+
+theorem concentration (hr : F.Regular L) (hw : ∀ i, 0 ≤ w i ∧ w i ≤ 1)
+    (ht : CovarianceTail d n β) (hk : 0 < k) (hδ : 0 ≤ δ) (hη : 0 ≤ η)
+    (hle : meshError d k L ≤ η^2) {A : Type} [Fintype A] (P : Distribution A)
+    (V : A → Encoder (triple d)) (ha : 0 ≤ α)
+    (hV : ∀ (s : TripleSample d n), BoundedSample s → ∀ i : R,
+      P.prob (fun a => δ < |empiricalScore (V a) (F.f i) s - w i|) ≤ α)
+    (hc : (Fintype.card R : ℝ)*(2*k+1:ℝ)^(6*d*n)*α < 1)
+    (hε : δ + η + 3*β*(d : ℝ)^3 < ε) :
+    ∃ W : Encoder (triple d), F.Accurate w W ε := by
+  sorry
+
+end Tests
+end
+end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open scoped BigOperators Topology
+open Filter
+noncomputable section
+
+def CovarianceDecay : Prop :=
+  ∃ r : ℝ, 0 ≤ r ∧ r < 1 ∧ ∀ᶠ a : ℕ in atTop, ∀ [NeZero a],
+    CovarianceTail (a^2) (a^3) ((↑(a^2 : ℕ) : ℝ)*r^a)
+
+variable {R : Type} [Fintype R] {S : R → Vec → Prop}
+variable {w : R → ℝ} {m : ℕ} {L : ℝ}
+
+namespace Tests
+
+def EncodingDecay (F : Tests S) (w : R → ℝ) : Prop :=
+  ∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ᶠ a : ℕ in atTop, ∀ [NeZero a],
+    ∃ (A : Type) (_ : Fintype A) (P : Distribution A) (V : A → Encoder (triple (a^2))),
+      ∀ s : TripleSample (a^2) (a^3), BoundedSample s → ∀ i : R,
+        P.prob (fun b => δ < |empiricalScore (V b) (F.f i) s - w i|) ≤
+          ((2:ℕ) : ℝ)*Real.exp (-(c*(↑(a^2 : ℕ) : ℝ)^3))
+
+variable (F : Tests S)
+
+theorem large_dimension (hr : F.Regular L) (hw : ∀ i, 0 ≤ w i ∧ w i ≤ 1)
+    (ht : CovarianceDecay) (hv : F.EncodingDecay w) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ a : ℕ in atTop, ∃ V : Encoder (triple (a^2)), F.Accurate w V ε := by
+  sorry
+
+theorem four_and_qubits (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular L)
+    (ht : CovarianceDecay) (hv : F.EncodingDecay w) :
+    ∀ᶠ j : ℕ in atTop, ∃ (V : Encoder (triple (2^(j*2)))) (W : Encoder (qubits (3*(j*2)))),
+      (Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V) ∧
+        (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by
+  sorry
+
+end Tests
+end
+end SingleCopyGisin.Svetlichny

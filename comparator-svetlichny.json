@@ -22,7 +22,13 @@
     "SingleCopyGisin.Svetlichny.Tests.uniform",
     "SingleCopyGisin.Svetlichny.Tests.genuine",
     "SingleCopyGisin.Svetlichny.Tests.four",
-    "SingleCopyGisin.Svetlichny.Tests.all_qubits"
+    "SingleCopyGisin.Svetlichny.Tests.all_qubits",
+    "SingleCopyGisin.Svetlichny.Frame.isotropic",
+    "SingleCopyGisin.Svetlichny.Tests.average_eq",
+    "SingleCopyGisin.Svetlichny.Tests.empirical_eq",
+    "SingleCopyGisin.Svetlichny.Tests.concentration",
+    "SingleCopyGisin.Svetlichny.Tests.large_dimension",
+    "SingleCopyGisin.Svetlichny.Tests.four_and_qubits"
   ],
   "permitted_axioms": [
     "propext",

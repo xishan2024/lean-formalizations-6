@@ -18,6 +18,7 @@ theorem spin_raw (u : Fin 2 → ℂ) (i : Fin 3) :
     rw [h,zero_mul]
     fin_cases i <;> simp [transposeDir,raw,h₁,h₂]
   · unfold spin
+    simp only [Nat.cast_ofNat]
     rw [ite_eq_right h]
     fin_cases i <;> simp [transposeDir,mul_div_cancel₀ _ h]
 

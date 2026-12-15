@@ -14,7 +14,7 @@ variable {w : R → ℝ} {L δ η α : ℝ}
 
 def BoundedSample (s : TripleSample d n) : Prop :=
   ∀ (i : Fin 3) (u : Fin d → ℂ),
-    ∑ j, ‖∑ a, (s i j).val a * u a‖^2 ≤ (2*(n : ℝ)/d) * energy u
+    ∑ j, ‖∑ a, (s i j).val a * u a‖^2 ≤ (((2:ℕ) : ℝ)*(n : ℝ)/d) * energy u
 
 def meshError (d k : ℕ) (L : ℝ) :=
   (d : ℝ)^6 * (8*L*((d : ℝ)^3 * (6/(k : ℝ))^2))

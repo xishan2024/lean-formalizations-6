@@ -39,7 +39,7 @@ def CovarianceTail (d n : ℕ) [NeZero d] (β : ℝ) : Prop :=
   ∀ (A : Type) [Fintype A] (M : Frame (Fin d) A),
     (M.sampling.sample n).prob (fun s =>
       ¬ ∀ u : Fin d → ℂ, (∑ j, ‖∑ a, (ray (M.row (s j))).val a * u a‖^2) ≤
-        (2*(n : ℝ)/d) * energy u) ≤ β
+        (((2:ℕ) : ℝ)*(n : ℝ)/d) * energy u) ≤ β
 
 omit [NeZero n] in
 theorem CovarianceTail.triple_bound (h : CovarianceTail d n β)
