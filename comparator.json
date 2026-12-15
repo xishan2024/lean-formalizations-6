@@ -1,0 +1,12 @@
+{
+  "challenge_module": "GisinChallenge",
+  "solution_module": "GisinSolution",
+  "theorem_names": [
+    "SingleCopyGisin.original_gisin"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

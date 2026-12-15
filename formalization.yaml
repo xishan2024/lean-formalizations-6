@@ -1,0 +1,42 @@
+version: "v0.4"
+project:
+  name: Gisin's Theorem for Genuine Multipartite Nonlocality on a Single Copy
+  description: >-
+    In arbitrary finite local dimensions, a pure state is genuinely
+    multipartite entangled if and only if finitely many local projective
+    measurements on one copy give correlations outside the NS2 model.
+  authors: ["Yu-Xuan Zhang"]
+  license: MIT
+  responsible_maintainers: ["Yu-Xuan Zhang"]
+classification:
+  arxiv: ["quant-ph"]
+  msc2020: ["81P40", "81P45"]
+sources:
+  - title: Gisin's Theorem for Genuine Multipartite Nonlocality on a Single Copy
+    authors: ["Yu-Xuan Zhang"]
+    id: "10.5281/zenodo.25128581"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25128581"
+    relationship: formalizes
+status:
+  scope: >-
+    The Comparator target is the single-copy equivalence for finite-dimensional
+    pure states. GisinChallenge states the target with a placeholder.
+    GisinSolution imports the proof entry point.
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: Lean and Mathlib with AI-assisted proof development and checking.
+      prompting_notes: Mathematical scope and source interpretation were guided by the maintainer.
+review:
+  status: maintainer-reviewed
+  notes: The maintainer reviewed and edited the proof source.
+alignment:
+  namespace: SingleCopyGisin
+  statements:
+    - source: Main theorem
+      lean: SingleCopyGisin.original_gisin
+      module: GisinSolution
+acknowledgements: Lean and Mathlib contributors.
