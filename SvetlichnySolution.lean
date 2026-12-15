@@ -1,3 +1,3 @@
 module
 
-public import SvetlichnyExistence
+public import SvetlichnyCovariance

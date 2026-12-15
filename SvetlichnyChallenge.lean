@@ -1082,3 +1082,21 @@ theorem four_and_qubits (C : Tiling w S m) (hw : ∀ i, 0 < w i) (hr : F.Regular
 end Tests
 end
 end SingleCopyGisin.Svetlichny
+
+namespace SingleCopyGisin.Svetlichny
+open Filter
+noncomputable section
+
+theorem covariance_decay : CovarianceDecay := by
+  sorry
+
+theorem Tests.encodings {R : Type} [Fintype R] {S : R → Vec → Prop}
+    {m : ℕ} {w : R → ℝ} {L : ℝ} (F : Tests S) (C : Tiling w S m)
+    (hw : ∀ i, 0 < w i) (hr : F.Regular L) (hv : F.EncodingDecay w) :
+    ∀ᶠ j : ℕ in atTop, ∃ (V : Encoder (triple (2^(j*2)))) (W : Encoder (qubits (3*(j*2)))),
+      (Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V) ∧
+        (Genuine (encoded W) ∧ POVMLocal W ∧ FrameLocal W) := by
+  sorry
+
+end
+end SingleCopyGisin.Svetlichny

@@ -28,7 +28,9 @@
     "SingleCopyGisin.Svetlichny.Tests.empirical_eq",
     "SingleCopyGisin.Svetlichny.Tests.concentration",
     "SingleCopyGisin.Svetlichny.Tests.large_dimension",
-    "SingleCopyGisin.Svetlichny.Tests.four_and_qubits"
+    "SingleCopyGisin.Svetlichny.Tests.four_and_qubits",
+    "SingleCopyGisin.Svetlichny.covariance_decay",
+    "SingleCopyGisin.Svetlichny.Tests.encodings"
   ],
   "permitted_axioms": [
     "propext",
