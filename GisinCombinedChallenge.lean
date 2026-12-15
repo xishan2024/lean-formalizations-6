@@ -302,7 +302,7 @@ theorem four_party_counterexample :
       Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V := by sorry
 
 theorem qubit_counterexample :
-    ∀ᶠ j : ℕ in atTop, ∃ V : Encoder (qubits (3*(j*2))),
+    ∀ᶠ j : ℕ in Filter.atTop, ∃ V : Encoder (qubits (3*(j*2))),
       Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V := by sorry
 
 end
