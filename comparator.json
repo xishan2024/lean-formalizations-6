@@ -1,8 +1,10 @@
 {
-  "challenge_module": "GisinChallenge",
-  "solution_module": "GisinSolution",
+  "challenge_module": "GisinCombinedChallenge",
+  "solution_module": "GisinCombinedSolution",
   "theorem_names": [
-    "SingleCopyGisin.original_gisin"
+    "SingleCopyGisin.original_gisin",
+    "SingleCopyGisin.Svetlichny.four_party_counterexample",
+    "SingleCopyGisin.Svetlichny.qubit_counterexample"
   ],
   "permitted_axioms": [
     "propext",

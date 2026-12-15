@@ -1,10 +1,15 @@
 version: "v0.4"
 project:
-  name: Gisin's Theorem for Genuine Multipartite Nonlocality on a Single Copy
+  name: "Single-Copy Multipartite Gisin: The NS₂ Theorem and a Svetlichny Counterexample"
   description: >-
-    In arbitrary finite local dimensions, a pure state is genuinely
-    multipartite entangled if and only if finitely many local projective
-    measurements on one copy give correlations outside the NS2 model.
+    For two or more parties of arbitrary finite local dimensions, a pure
+    state is genuinely multipartite entangled if and only if finitely many
+    local projective measurements on a single copy produce correlations
+    outside the NS₂ model. The project also proves that there are
+    genuinely entangled pure states, both in a four-party system and in
+    all-qubit systems with 6j+1 parties for every sufficiently large j,
+    whose correlations admit a Svetlichny model across a fixed bipartition
+    for every finite menu of local POVMs.
   authors: ["Yu-Xuan Zhang"]
   license: MIT
   responsible_maintainers: ["Yu-Xuan Zhang"]
@@ -14,15 +19,15 @@ classification:
 sources:
   - title: Gisin's Theorem for Genuine Multipartite Nonlocality on a Single Copy
     authors: ["Yu-Xuan Zhang"]
-    id: "10.5281/zenodo.25128581"
+    id: "10.5281/zenodo.25128580"
     type: paper
-    location: "https://doi.org/10.5281/zenodo.25128581"
+    location: "https://doi.org/10.5281/zenodo.25128580"
     relationship: formalizes
+    note: This formalization corresponds to v2 (10.5281/zenodo.25223979).
 status:
   scope: >-
-    The Comparator target is the single-copy equivalence for finite-dimensional
-    pure states. GisinChallenge states the target with a placeholder.
-    GisinSolution imports the proof entry point.
+    The Comparator checks the single-copy NS₂ equivalence, the four-party
+    Svetlichny counterexample, and the all-qubit Svetlichny counterexamples.
   axioms: ["propext", "Quot.sound", "Classical.choice"]
 automation:
   methods:
@@ -38,5 +43,11 @@ alignment:
   statements:
     - source: Main theorem
       lean: SingleCopyGisin.original_gisin
-      module: GisinSolution
+      module: GisinCombinedSolution
+    - source: Four-party Svetlichny counterexample
+      lean: SingleCopyGisin.Svetlichny.four_party_counterexample
+      module: GisinCombinedSolution
+    - source: All-qubit Svetlichny counterexamples
+      lean: SingleCopyGisin.Svetlichny.qubit_counterexample
+      module: GisinCombinedSolution
 acknowledgements: Lean and Mathlib contributors.
