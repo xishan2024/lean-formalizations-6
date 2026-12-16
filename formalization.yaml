@@ -1,15 +1,9 @@
 version: "v0.4"
 project:
-  name: "Single-Copy Multipartite Gisin: The NS₂ Theorem and a Svetlichny Counterexample"
+  name: "Single-Copy Multipartite Gisin: An Order-Invariant Bilocal Theorem and a Svetlichny Counterexample"
   description: >-
-    For two or more parties of arbitrary finite local dimensions, a pure
-    state is genuinely multipartite entangled if and only if finitely many
-    local projective measurements on a single copy produce correlations
-    outside the NS₂ model. The project also proves that there are
-    genuinely entangled pure states, both in a four-party system and in
-    all-qubit systems with 6j+1 parties for every sufficiently large j,
-    whose correlations admit a Svetlichny model across a fixed bipartition
-    for every finite menu of local POVMs.
+    The theorem applies to the class of K₂ models with order-invariant weighted contributions for each bipartition, which includes all NS₂ models and T₂ models satisfying the same condition.
+    Across the same fixed bipartition, the four-party state admits a Svetlichny model for each finite menu of local POVMs.
   authors: ["Yu-Xuan Zhang"]
   license: MIT
   responsible_maintainers: ["Yu-Xuan Zhang"]
@@ -23,11 +17,10 @@ sources:
     type: paper
     location: "https://doi.org/10.5281/zenodo.25128580"
     relationship: formalizes
-    note: This formalization corresponds to v2 (10.5281/zenodo.25223979).
+    note: This formalization corresponds to v3 (10.5281/zenodo.25265028).
 status:
   scope: >-
-    The Comparator checks the single-copy NS₂ equivalence, the four-party
-    Svetlichny counterexample, and the all-qubit Svetlichny counterexamples.
+    Comparator checks the single-copy equivalence for order-invariant K₂ and the fixed-cut four-party Svetlichny counterexample.
   axioms: ["propext", "Quot.sound", "Classical.choice"]
 automation:
   methods:
@@ -37,17 +30,14 @@ automation:
       prompting_notes: Mathematical scope and source interpretation were guided by the maintainer.
 review:
   status: maintainer-reviewed
-  notes: The maintainer reviewed and edited the proof source.
+  notes: The maintainer reviewed the resulting Lean code.
 alignment:
   namespace: SingleCopyGisin
   statements:
-    - source: Main theorem
-      lean: SingleCopyGisin.original_gisin
-      module: GisinCombinedSolution
-    - source: Four-party Svetlichny counterexample
-      lean: SingleCopyGisin.Svetlichny.four_party_counterexample
-      module: GisinCombinedSolution
-    - source: All-qubit Svetlichny counterexamples
-      lean: SingleCopyGisin.Svetlichny.qubit_counterexample
-      module: GisinCombinedSolution
+    - source: Main theorem and time-ordered models (A1)
+      lean: SingleCopyGisin.TimeOrdered.orderInvariant_gisin
+      module: GisinRevisionSolution
+    - source: Four-party Svetlichny counterexample (A2–A5)
+      lean: SingleCopyGisin.Svetlichny.single_copy_svetlichny_counterexample
+      module: GisinRevisionSolution
 acknowledgements: Lean and Mathlib contributors.

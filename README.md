@@ -1,22 +1,20 @@
 # Gisin’s Theorem for Genuine Multipartite Nonlocality on a Single Copy
 
-[Preprint](https://doi.org/10.5281/zenodo.25128580) (latest version). This formalization corresponds to v2.
+[Preprint](https://doi.org/10.5281/zenodo.25128580) (latest version). This formalization corresponds to [v3](https://doi.org/10.5281/zenodo.25265028).
 
 ## Results
 
-For two or more parties of arbitrary finite local dimensions, a pure state is genuinely multipartite entangled if and only if finitely many local projective measurements on a single copy produce correlations outside the NS₂ model.
+For two or more parties of arbitrary finite local dimensions, a pure state is genuinely multipartite entangled if and only if finite local projective measurement menus on a single copy yield correlations outside this model class. The theorem applies to the class of K₂ models with order-invariant weighted contributions for each bipartition, which includes all NS₂ models and T₂ models satisfying the same condition.
 
-The project also proves that there are genuinely entangled pure states, both in a four-party system and in all-qubit systems with 6j+1 parties for every sufficiently large j, whose correlations admit a Svetlichny model across a fixed bipartition for every finite menu of local POVMs.
+The counterexample gives a genuinely multipartite entangled pure state of four parties. Across the same fixed bipartition, the four-party state admits a Svetlichny model for each finite menu of local POVMs.
 
-- [NS₂ theorem](AssembleRayAdvance.lean#L108): `SingleCopyGisin.original_gisin`.
-- [Four-party counterexample](SvetlichnyCounterexample.lean#L52): `SingleCopyGisin.Svetlichny.four_party_counterexample`.
-- [All-qubit counterexamples](SvetlichnyCounterexample.lean#L58): `SingleCopyGisin.Svetlichny.qubit_counterexample`.
+- [Single-copy theorem](PrivateTimeOrderedMain.lean#L169): `SingleCopyGisin.TimeOrdered.orderInvariant_gisin`.
+- [Four-party counterexample](GisinRevisionSolution.lean#L9): `SingleCopyGisin.Svetlichny.single_copy_svetlichny_counterexample`.
 
 ## Proof structure
 
-- [Bipartite case](RankBipartite.lean) and [reduction to qubits](RankForwardReduction.lean).
-- [Qubit case with an all-D family of pairs](RankAllDComplete.lean) and [extension of the measurement chain in the non-D case](AssembleRayAdvance.lean).
-- [Converse](RankProductNS2.lean): a pure state that is product across a cut has an `NS₂` model for every finite menu of local projective measurements.
+- The single-copy theorem uses fixed-order normalization, the connected pair chain, and induction after reducing local ranks.
+- The counterexample uses common cap masses and first moments, overlap transfers on a spanning tree, and the two-disk protocol. The proof uses Haar averages and concentration estimates. A density argument then selects a genuinely multipartite entangled encoding that preserves the required bounds.
 
 ## Build
 

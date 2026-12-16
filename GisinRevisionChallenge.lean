@@ -77,14 +77,92 @@ def HasFiniteNS2Witness {n : ℕ} {d : Fin n → ℕ} (ψ : PureState d) : Prop 
     ¬ Nonempty (NS2 (fun (x : (i : Fin n) → Fin (m i)) (a : Word d) =>
       born ψ (fun i => menu i (x i)) a))
 
-def SingleCopyGisinStatement : Prop :=
-  ∀ (n : ℕ), 2 ≤ n → ∀ (d : Fin n → ℕ) (ψ : PureState d),
-    Genuine ψ ↔ HasFiniteNS2Witness ψ
+end SingleCopyGisin
 
-theorem original_gisin : SingleCopyGisinStatement := by
+namespace SingleCopyGisin.TimeOrdered
+open scoped BigOperators
+
+variable {I : Type} [Fintype I] [DecidableEq I]
+
+/-- An order lists every observer once. -/
+structure Order (I : Type) [Fintype I] where
+  observers : List I
+  nodup : observers.Nodup
+  complete : ∀ i : I, i ∈ observers
+
+def Order.prefix (o : Order I) (k : ℕ) : Finset I :=
+  (o.observers.take k).toFinset
+
+variable {X A : I → Type} [∀ i, Fintype (A i)]
+
+/-- The probability of a specified partial outcome. -/
+noncomputable def marg (s : Finset I) (p : Config X → Config A → ℝ) (x : Config X)
+    (b : (i : s) → A i) : ℝ := by
+  classical
+  exact ∑ a, if restrict s a = b then p x a else 0
+
+/-- At fixed hidden variable, the first k outcomes do not depend
+on the settings of observers later than those k. -/
+def PrefixCausal (o : Order I) (p : Config X → Config A → ℝ) : Prop :=
+  ∀ (k : ℕ) (x y : Config X) (b : (i : o.prefix k) → A i),
+    restrict (o.prefix k) x = restrict (o.prefix k) y →
+      marg (o.prefix k) p x b = marg (o.prefix k) p y b
+
+structure OrderedBox (o : Order I) (X A : I → Type) [∀ i, Fintype (A i)] where
+  prob : Config X → Config A → ℝ
+  nonneg : ∀ x a, 0 ≤ prob x a
+  total : ∀ x, ∑ a : Config A, prob x a = 1
+  causal : PrefixCausal o prob
+
+abbrev LeftOrder (c : Cut I) := Order c.val
+abbrev RightOrder (c : Cut I) := Order (c.valᶜ : Finset I)
+
+structure OrderedComponent (c : Cut I) (o : LeftOrder c) (t : RightOrder c)
+    (X A : I → Type) [∀ i, Fintype (A i)] where
+  left : OrderedBox o (fun i : c.val => X i) (fun i : c.val => A i)
+  right : OrderedBox t (fun i : (c.valᶜ : Finset I) => X i)
+    (fun i : (c.valᶜ : Finset I) => A i)
+
+def OrderedComponent.prob {c : Cut I} {o : LeftOrder c} {t : RightOrder c}
+    (q : OrderedComponent c o t X A) (x : Config X) (a : Config A) : ℝ :=
+  q.left.prob (restrict c.val x) (restrict c.val a) *
+    q.right.prob (restrict c.valᶜ x) (restrict c.valᶜ a)
+
+/-- For a fixed pair of orders, one cut's (possibly subnormalized)
+contribution is a finite weighted mixture of ordered products. -/
+structure OrderedCutDecomposition (c : Cut I) (o : LeftOrder c) (t : RightOrder c)
+    (P : Config X → Config A → ℝ) where
+  count : ℕ
+  weight : Fin count → ℝ
+  weight_nonneg : ∀ k, 0 ≤ weight k
+  component : Fin count → OrderedComponent c o t X A
+  represents : ∀ x a, P x a = ∑ k, weight k * (component k).prob x a
+
+/-- K₂ with the same weighted cut contribution for every pair of local
+orders, as in (A1). Hidden weights and factors may vary with the orders.
+The model does not assert nonsignalling of individual factors. -/
+structure OrderInvariantK2 (P : Config X → Config A → ℝ) where
+  contribution : Cut I → Config X → Config A → ℝ
+  mass : Cut I → ℝ
+  mass_total : ∑ c, mass c = 1
+  ordered : ∀ c (o : LeftOrder c) (t : RightOrder c),
+    OrderedCutDecomposition c o t (contribution c)
+  ordered_mass : ∀ c o t, ∑ k, (ordered c o t).weight k = mass c
+  represents : ∀ x a, P x a = ∑ c, contribution c x a
+
+/-- The finite single-copy projective witness for the larger model class. -/
+def HasFiniteOrderInvariantK2Witness {n : ℕ} {d : Fin n → ℕ} (ψ : PureState d) : Prop :=
+  ∃ (m : Fin n → ℕ) (_ : ∀ i, 0 < m i)
+    (menu : (i : Fin n) → Fin (m i) → Basis (d i)),
+    ¬ Nonempty (OrderInvariantK2
+      (fun (x : (i : Fin n) → Fin (m i)) (a : Word d) => born ψ (fun i => menu i (x i)) a))
+
+
+theorem orderInvariant_gisin : ∀ (n : ℕ), 2 ≤ n →
+    ∀ (d : Fin n → ℕ) (ψ : PureState d), Genuine ψ ↔ HasFiniteOrderInvariantK2Witness ψ := by
   sorry
 
-end SingleCopyGisin
+end SingleCopyGisin.TimeOrdered
 
 namespace SingleCopyGisin
 noncomputable def rankLeafAmplitude {L Z : Type*} [Fintype Z] (M : L → Z → ℂ) (s : Z → ℂ) (l : L) : ℂ :=
@@ -297,13 +375,9 @@ def POVMLocal (V : Encoder d) : Prop :=
 abbrev triple (d : ℕ) := fun _ : Fin 3 => d
 abbrev qubits (k : ℕ) := fun _ : Fin k => 2
 
-theorem four_party_counterexample :
-    ∃ (d : ℕ) (_ : 2 ≤ d) (V : Encoder (triple d)),
-      Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V := by sorry
-
-theorem qubit_counterexample :
-    ∀ᶠ j : ℕ in Filter.atTop, ∃ V : Encoder (qubits (3*(j*2))),
-      Genuine (encoded V) ∧ POVMLocal V ∧ FrameLocal V := by sorry
+theorem single_copy_svetlichny_counterexample :
+    ∃ d : ℕ, 2 ≤ d ∧ ∃ V : Encoder (triple d), Genuine (encoded V) ∧ POVMLocal V := by
+  sorry
 
 end
 end SingleCopyGisin.Svetlichny
