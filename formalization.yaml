@@ -2,8 +2,8 @@ version: "v0.4"
 project:
   name: "Single-Copy Multipartite Gisin: An Order-Invariant Bilocal Theorem and a Svetlichny Counterexample"
   description: >-
-    The theorem applies to the class of K₂ models with order-invariant weighted contributions for each bipartition, which includes all NS₂ models and T₂ models satisfying the same condition.
-    Across the same fixed bipartition, the four-party state admits a Svetlichny model for each finite menu of local POVMs.
+    The theorem applies to the class of K₂ models with order-invariant weighted contributions for each bipartition, which includes all NS₂ models and T₂ models satisfying the same condition. For pure states of two or more parties with finite local dimensions, genuine multipartite entanglement holds if and only if there exists a finite menu of local projective measurements on a single copy whose correlations lie outside this class.
+    The counterexample is a genuinely multipartite entangled four-party pure state. For each finite menu of local POVMs, its correlations admit a Svetlichny model across one fixed bipartition.
   authors: ["Yu-Xuan Zhang"]
   license: MIT
   responsible_maintainers: ["Yu-Xuan Zhang"]
